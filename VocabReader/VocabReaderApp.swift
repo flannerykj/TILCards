@@ -24,8 +24,7 @@ struct VocabReaderApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-
+            DeckListView()
         }
         .modelContainer(sharedModelContainer)
     }

@@ -10,6 +10,9 @@ import Speech
 
 struct DeckDetailView: View {
     let deck: Deck
+    @State var reviewConfigs: ReviewConfigs = .init(reviewMode: .shuffled,
+                                                    numberOfCards: 10,
+                                                    cardOrientation: .backToFront)
     
     @Environment(\.modelContext) private var modelContext
     @State var player: AVPlayer?
@@ -18,7 +21,8 @@ struct DeckDetailView: View {
         VStack {
             HStack {
                 NavigationLink(destination: {
-                    ReviewDeckView(deck: deck)
+                    ReviewDeckView(deck: deck,
+                                   reviewConfigs: reviewConfigs)
                 }, label: {
                     Image(systemName: "play")
                 })

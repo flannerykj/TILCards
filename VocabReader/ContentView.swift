@@ -6,7 +6,7 @@
 import SwiftUI
 import SwiftData
 
-struct ContentView: View {
+struct DeckListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.alertsManager) var alertsManager: AlertsManager
     
@@ -17,33 +17,18 @@ struct ContentView: View {
     
     var body: some View {
         NavigationSplitView {
-            Text("title")
-                .onAppear() {
-//                    let docsDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
-//                    print(docsDir)
-//                    
-//                    for url in try! FileManager.default.contentsOfDirectory(at: docsDir, includingPropertiesForKeys: nil) {
-//                        print("removing: \(url)")
-//                        try! FileManager.default.removeItem(at: url)
-//                    }
-                }
             List {
-                ForEach(items) { item in
+                ForEach(items) { deck in
                     NavigationLink {
-                        DeckDetailView(deck: item)
+                        DeckDetailView(deck: deck)
                     } label: {
-                        VStack {
-                            Text("\(item.name)")
-                                .font(.headline)
-                            
-                            Text("\(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                                .font(.footnote)
-                        }
+                        DeckListItemView(deck: deck)
                     }
                 }
                 .onDelete(perform: deleteDecks)
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+            .navigationTitle("Decks")
             .toolbar {
                 ToolbarItem {   
                     Button(action: importDeck) {
@@ -62,13 +47,6 @@ struct ContentView: View {
     func importDeck() {
         showImportDeck = true
     }
-
-//    private func addDeck() {
-//        withAnimation {
-//            let newDeck = Deck(name: "Unknown")
-//            modelContext.insert(newDeck)
-//        }
-//    }
 
     private func deleteDecks(offsets: IndexSet) {
         withAnimation {
