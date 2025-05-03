@@ -7,79 +7,83 @@ import Foundation
 import SwiftUI
 import SwiftData
 
-struct CreateCSVToDeckTemplateView: View {
+struct CSVTemplateSelectionView: View {
     @Environment(\.modelContext) private var context
     
-    @Binding var template: CSVColumnToCardFieldsTemplate
-    
+    @Binding var selectedTemplate: CSVColumnToCardFieldsTemplate
+    let allTemplates: [CSVColumnToCardFieldsTemplate]
     @Binding var saveTemplate: Bool
+
+    
+    @Binding
+    var newTemplate: CSVColumnToCardFieldsTemplate
     
     let maxColumnIndex = 50
     
     var body: some View {
-        Form {
-            Section(header: Text("Template Info")) {
-                Toggle("Save this template", isOn: $saveTemplate)
-                if saveTemplate {
-                    TextField("Template Name", text: Binding(
-                        get: { template.templateName ?? "" },
-                        set: { template.templateName = $0 }
-                    ))
-                }
+        Group {
+            Section(header: Text("CSV Columns Mapping")) {
                 
-                Stepper("Ignore First Rows: \(template.ignoreFirstRows)", value: $template.ignoreFirstRows, in: 0...10)
-            }
-
-            Section(header: Text("Front Face Mapping")) {
-                ForEach(CardfaceField.allCases, id: \.self) { field in
-                    HStack {
-                        Text(field.rawValue)
-                        Spacer()
-                        Picker("Column", selection: Binding(
-                            get: { template[.front, field] ?? -1 },
-                            set: { newValue in
-                                if newValue >= 0 {
-                                    template[.front, field] = newValue
-                                } else {
-                                    template.frontFaceMappings.removeValue(forKey: field.rawValue)
-                                }
-                            }
-                        )) {
-                            Text("—").tag(-1)
-                            ForEach(0..<maxColumnIndex, id: \.self) { index in
-                                Text("\(index)").tag(index)
-                            }
-                        }
-                        .pickerStyle(MenuPickerStyle())
+                Picker("Select a Template", selection: $selectedTemplate) {
+                    ForEach([newTemplate] + allTemplates, id: \.self) { template in
+                        Text(template.templateName ?? "Untitled")
+                            .tag(Optional(template))
                     }
                 }
-            }
-            
-            Section(header: Text("Back Face Mapping")) {
-                ForEach(CardfaceField.allCases, id: \.self) { field in
-                    HStack {
-                        Text(field.rawValue)
-                        Spacer()
-                        Picker("Column", selection: Binding(
-                            get: { template[.back, field] ?? -1 },
-                            set: { newValue in
-                                if newValue >= 0 {
-                                    template[.back, field] = newValue
-                                } else {
-                                    template.backFaceMappings.removeValue(forKey: field.rawValue)
-                                }
-                            }
-                        )) {
-                            Text("—").tag(-1)
-                            ForEach(0..<maxColumnIndex, id: \.self) { index in
-                                Text("\(index)").tag(index)
-                            }
-                        }
-                        .pickerStyle(MenuPickerStyle())
+                .pickerStyle(.menu)
+                
+                if selectedTemplate == newTemplate {
+                    Toggle("Save this template", isOn: $saveTemplate)
+                    if saveTemplate {
+                        TextFormField(label: "Template Name", text: Binding(
+                            get: { selectedTemplate.templateName ?? "" },
+                            set: { selectedTemplate.templateName = $0 }
+                        ))
                     }
+                    
+                    Stepper("Ignore First Rows: \(selectedTemplate.ignoreFirstRows)", value: $selectedTemplate.ignoreFirstRows, in: 0...10)
+                    
+                    
+                    CardfaceFormFields(cardFace: .front, template: $selectedTemplate)
+                    CardfaceFormFields(cardFace: .back, template: $selectedTemplate)
                 }
             }
         }
     }
 }
 
+
+
+struct CardfaceFormFields: View {
+    let cardFace: Face
+    @Binding var template: CSVColumnToCardFieldsTemplate
+    let maxColumnIndex = 50
+    
+    func bindingForField(_ field: CardfaceField) -> Binding<Int> {
+        Binding(
+            get: { template[cardFace, field] ?? -1 },
+            set: { newValue in
+                if newValue >= 0 {
+                    template[cardFace, field] = newValue
+                } else {
+                    template[cardFace, field] = -1
+                }
+            }
+        )
+    }
+    
+    var body: some View {
+        ForEach(CardfaceField.allCases, id: \.self) { field in
+            HStack {
+                Picker("\(cardFace.label): \(field.label)", selection: bindingForField(field)) {
+                    Text("—").tag(-1)
+                    ForEach(0..<maxColumnIndex, id: \.self) { index in
+                        Text("\(index)").tag(index)
+                    }
+                }
+                .pickerStyle(MenuPickerStyle())
+            }
+        }
+    }
+    
+}

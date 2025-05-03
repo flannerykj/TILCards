@@ -22,6 +22,13 @@ enum CardfaceField: String, Codable, CaseIterable {
         case .audioFilename: return \.audioFilename
         }
     }
+    
+    var label: String {
+        switch self {
+        case .token: "Text"
+        case .audioFilename: "Audio filename"
+        }
+    }
 }
 
 
@@ -32,6 +39,19 @@ enum CSVDelimiter: String {
     static let `default` = CSVDelimiter.tab
 }
 
+enum Face {
+    case front
+    case back
+    
+    var label: String {
+        switch self {
+        case .back:
+            "Back"
+        case .front:
+            "Front"
+        }
+    }
+}
 
 @Model
 public final class CSVColumnToCardFieldsTemplate {
@@ -47,29 +67,25 @@ public final class CSVColumnToCardFieldsTemplate {
         set { rawDelimiter = newValue.rawValue }
     }
     
-    enum Face {
-            case front
-            case back
-        }
 
-        subscript(face: Face, field: CardfaceField) -> Int? {
-            get {
-                switch face {
-                case .front:
-                    return frontFaceMappings[field.rawValue]
-                case .back:
-                    return backFaceMappings[field.rawValue]
-                }
-            }
-            set {
-                switch face {
-                case .front:
-                    frontFaceMappings[field.rawValue] = newValue
-                case .back:
-                    backFaceMappings[field.rawValue] = newValue
-                }
+    subscript(face: Face, field: CardfaceField) -> Int? {
+        get {
+            switch face {
+            case .front:
+                return frontFaceMappings[field.rawValue]
+            case .back:
+                return backFaceMappings[field.rawValue]
             }
         }
+        set {
+            switch face {
+            case .front:
+                frontFaceMappings[field.rawValue] = newValue
+            case .back:
+                backFaceMappings[field.rawValue] = newValue
+            }
+        }
+    }
     
     init(templateName: String? = nil,
          frontFaceMappings: [String: Int],
@@ -83,24 +99,16 @@ public final class CSVColumnToCardFieldsTemplate {
         self.rawDelimiter = delimiter.rawValue
     }
     
-    static let New = CSVColumnToCardFieldsTemplate(templateName: "New",
-                                                       frontFaceMappings: [
-                                                        CardfaceField.token.rawValue: 0,
-                                                       ],
-                                                       backFaceMappings: [
-                                                        CardfaceField.token.rawValue: 1,
-                                                       ],
-                                                       ignoreFirstRows: 0,
-                                                   delimiter: .tab)
+ 
     
-    static let LRExportTemplate = CSVColumnToCardFieldsTemplate(templateName: "LRExport",
-                                                                frontFaceMappings: [
-                                                                    CardfaceField.token.rawValue: 3,
-                                                                ],
-                                                                backFaceMappings: [
-                                                                    CardfaceField.token.rawValue: 2,
-                                                                    CardfaceField.audioFilename.rawValue: 23
-
-                                                                ],
-                                                                ignoreFirstRows: 1, delimiter: .tab)
+//    static let LRExportTemplate = CSVColumnToCardFieldsTemplate(templateName: "LRExport",
+//                                                                frontFaceMappings: [
+//                                                                    CardfaceField.token.rawValue: 3,
+//                                                                ],
+//                                                                backFaceMappings: [
+//                                                                    CardfaceField.token.rawValue: 2,
+//                                                                    CardfaceField.audioFilename.rawValue: 23
+//
+//                                                                ],
+//                                                                ignoreFirstRows: 1, delimiter: .tab)
 }

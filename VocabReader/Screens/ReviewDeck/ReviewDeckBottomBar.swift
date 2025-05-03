@@ -6,8 +6,6 @@
 import Foundation
 import SwiftUI
 
-
-
 struct ReviewDeckBottomBar: View {
     let state: ReviewState.CardState
     let model: ReviewDeckViewModel
@@ -45,4 +43,3 @@ struct ReviewDeckBottomBar: View {
         }
     }
 }
-

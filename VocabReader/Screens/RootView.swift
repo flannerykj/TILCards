@@ -12,11 +12,13 @@ struct RootView: View {
     @State private var navigationManager: NavigationManager
     @State private var deckDataManager: DeckDataManager
     @State private var alertsManager: GlobalAlertManager
+    @State private var appSettingsManager: AppSettingsManager
     
     init(modelContext: ModelContext) {
         navigationManager = NavigationManager()
         deckDataManager = DeckDataManager(modelContext: modelContext)
         alertsManager = GlobalAlertManager()
+        appSettingsManager = try! AppSettingsManager(modelContext: modelContext)
     }
     
     var body: some View {
@@ -40,5 +42,6 @@ struct RootView: View {
         .environment(navigationManager)
         .environment(deckDataManager)
         .environment(alertsManager)
+        .environment(appSettingsManager)
     }
 }

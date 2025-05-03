@@ -8,7 +8,8 @@ import SwiftData
 struct ImportDeckView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.alertsManager) var alertsManager
-    
+    @Environment(AppSettingsManager.self) var appSettingsManager
+
     @Binding var isPresented: Bool
     
     @State
@@ -21,42 +22,56 @@ struct ImportDeckView: View {
     var deckName: String = "New deck"
     
     @State
-    var selectedTemplate: CSVColumnToCardFieldsTemplate = .New
+    var selectedTemplate: CSVColumnToCardFieldsTemplate
+
     
-    @State var saveNewTemplate: Bool = true
+    @State var saveNewTemplate: Bool = false
     
     @Query var templates: [CSVColumnToCardFieldsTemplate]
 
+    @State
+    var newTemplate: CSVColumnToCardFieldsTemplate
+    
+    init(isPresented: Binding<Bool>) {
+        _isPresented = isPresented
+        let newTemplate = CSVColumnToCardFieldsTemplate(templateName: "Create New",
+                                                        frontFaceMappings: [
+                                                          CardfaceField.token.rawValue: 0,
+                                                        ],
+                                                        backFaceMappings: [
+                                                          CardfaceField.token.rawValue: 1,
+                                                        ],
+                                                        ignoreFirstRows: 0,
+                                                        delimiter: .tab)
+        _newTemplate = .init(initialValue: newTemplate)
+        selectedTemplate = newTemplate
+    }
+    
     var body: some View {
-        Form {
-            TextField("Deck name", text: $deckName)
-            
-            Button(action: pickFiles, label: {
-                Text("Pick files")
-            })
-            
-            if let selectedURL {
-                Text(selectedURL.relativePath)
+        VStack {
+            Form {
+                TextField("Deck name", text: $deckName)
+                
+                Button(action: pickFiles, label: {
+                    Text("Pick files")
+                })
+                
+                if let selectedURL {
+                    Text(selectedURL.relativePath)
+                }
+                
+                
+                CSVTemplateSelectionView(selectedTemplate: $selectedTemplate,
+                                         allTemplates: templates,
+                                         saveTemplate: $saveNewTemplate,
+                                         newTemplate: $newTemplate)
+                
             }
-            
-            Picker("Select a Template", selection: $selectedTemplate) {
-                ForEach(templates + [.LRExportTemplate], id: \.self) { template in
-                            Text(template.templateName ?? "Untitled")
-                                .tag(Optional(template))
-                        }
-                    }
-                    .pickerStyle(.menu)
-            
-            if selectedTemplate == .New {
-                CreateCSVToDeckTemplateView(template: $selectedTemplate, saveTemplate: $saveNewTemplate)
-            }
-            
             Button(action: save, label: {
                 Text("Save")
             })
             .disabled(selectedURL == nil)
         }
-        .padding()
         .sheet(isPresented: $showDocumentPicker, content: {
             DocumentPicker(didPickDocumentsAt: didPickDocumentsAt)
                 .ignoresSafeArea(
@@ -87,7 +102,7 @@ struct ImportDeckView: View {
         isPresented = false
     }
     func createTemplateIfNeeded() throws {
-        if selectedTemplate == .New, saveNewTemplate {
+        if saveNewTemplate {
             modelContext.insert(selectedTemplate)
             try modelContext.save()
         }
