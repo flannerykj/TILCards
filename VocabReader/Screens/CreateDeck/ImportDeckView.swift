@@ -3,6 +3,7 @@
 import Foundation
 import SwiftUI
 import CSV
+import SwiftData
 
 struct ImportDeckView: View {
     @Environment(\.modelContext) private var modelContext
@@ -18,6 +19,13 @@ struct ImportDeckView: View {
     
     @State
     var deckName: String = "New deck"
+    
+    @State
+    var selectedTemplate: CSVColumnToCardFieldsTemplate = .New
+    
+    @State var saveNewTemplate: Bool = true
+    
+    @Query var templates: [CSVColumnToCardFieldsTemplate]
 
     var body: some View {
         Form {
@@ -29,6 +37,18 @@ struct ImportDeckView: View {
             
             if let selectedURL {
                 Text(selectedURL.relativePath)
+            }
+            
+            Picker("Select a Template", selection: $selectedTemplate) {
+                ForEach(templates + [.LRExportTemplate], id: \.self) { template in
+                            Text(template.templateName ?? "Untitled")
+                                .tag(Optional(template))
+                        }
+                    }
+                    .pickerStyle(.menu)
+            
+            if selectedTemplate == .New {
+                CreateCSVToDeckTemplateView(template: $selectedTemplate, saveTemplate: $saveNewTemplate)
             }
             
             Button(action: save, label: {
@@ -54,8 +74,26 @@ struct ImportDeckView: View {
     func didPickDocumentsAt(_ urls: [URL]) {
         selectedURL = urls.first
     }
-
+    
     func save() {
+        do {
+            try createTemplateIfNeeded()
+        } catch {
+            print(error)
+            alertsManager.showError("Unable to create new template \(selectedTemplate.templateName ?? "(Untitled)")")
+            
+        }
+        createDeck()
+        isPresented = false
+    }
+    func createTemplateIfNeeded() throws {
+        if selectedTemplate == .New, saveNewTemplate {
+            modelContext.insert(selectedTemplate)
+            try modelContext.save()
+        }
+    }
+    
+    func createDeck() {
         guard let selectedURL else {
             alertsManager.showError("Select a CSV file to import from")
             return
@@ -66,8 +104,8 @@ struct ImportDeckView: View {
             return
         }
         
-        let deck = Deck(name: deckName)
-        var cards: [Card] = []
+        let deck = LocalDeck(name: deckName)
+        var cards: [Flashcard] = []
         do {
 
             var mediaFileNames: [String] = []
@@ -75,19 +113,41 @@ struct ImportDeckView: View {
             let rows = try CSVReader(string: try String(contentsOf: selectedURL, encoding: .utf8), delimiter: "\t")
             
             while let rowCells = rows.next() {
-                let audioFilename = rowCells[LRExportHeaders.token_audio_filename.rawValue]
-                if !audioFilename.isEmpty {
-                    mediaFileNames.append(audioFilename)
+                
+                var frontAudioFilename: String?
+                var frontToken: String?
+                
+                var backAudioFilename: String?
+                var backToken: String?
+                
+                if let frontFaceTokenCol = selectedTemplate[.front, .token] {
+                    frontToken = rowCells[frontFaceTokenCol]
                 }
-                let card = Card(front: rowCells[LRExportHeaders.source.rawValue],
-                                back: rowCells[LRExportHeaders.source_translation.rawValue],
-                                back_audio_filename: audioFilename.isEmpty ? nil : audioFilename)
+                if let backFaceTokenCol = selectedTemplate[.back, .token] {
+                    backToken = rowCells[backFaceTokenCol]
+                }
+                if let frontFaceAudioCol = selectedTemplate[.front, .audioFilename] {
+                    frontAudioFilename = rowCells[frontFaceAudioCol]
+                }
+                if let backFaceAudioCol = selectedTemplate[.back, .audioFilename] {
+                    backAudioFilename = rowCells[backFaceAudioCol]
+                }
+                
+                if let backAudioFilename, !backAudioFilename.isEmpty {
+                    mediaFileNames.append(backAudioFilename)
+                }
+                if let frontAudioFilename, !frontAudioFilename.isEmpty {
+                    mediaFileNames.append(frontAudioFilename)
+                }
+                
+                let frontFace = Cardface(token: frontToken, audioFilename: frontAudioFilename)
+                let backFace = Cardface(token: backToken, audioFilename: backAudioFilename)
+                let card = Flashcard(frontFace: frontFace, backFace: backFace, deck: deck, fsrsInfo: .init())
                 cards.append(card)
             }
             
 
             deck.cards = cards
-            
             
             modelContext.insert(deck)
             try modelContext.save()
@@ -99,11 +159,9 @@ struct ImportDeckView: View {
                     .deletingLastPathComponent()
                     .appendingPathComponent("media")
                     .appendingPathComponent(mediaFileName)
-                print("Relative: \(url.relativePath). Exists: \(FileManager.default.fileExists(atPath: url.relativePath))")
-                print("Absolute: \(url.absoluteString). Exists: \(FileManager.default.fileExists(atPath: url.absoluteString))")
 
                 guard FileManager.default.fileExists(atPath: url.relativePath) else {
-                    print("Warning: couldn't find referenced media \(mediaFileName)")
+                    Logger.shared.error("couldn't find referenced media \(mediaFileName)")
                     continue
                 }
                 let destination = deck.mediaLibURL.appendingPathComponent(mediaFileName)
@@ -113,7 +171,7 @@ struct ImportDeckView: View {
             
             print("Saved!")
             
-            isPresented = false
+            
         } catch {
             print("ERROR: ", error)
             try! FileManager.default.removeItem(at: deck.mediaLibURL)
@@ -162,12 +220,7 @@ struct ImportDeckView: View {
 
 }
 
-enum LRExportHeaders: Int {
-    case phraseOrWord = 1
-    case source = 2
-    case source_translation = 3
-    case token_audio_filename = 23
-}
+
 
 func getValidFilesAt(_ url: URL) throws -> [URL] {
     if url.isFileURL  {

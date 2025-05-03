@@ -8,10 +8,10 @@ import SwiftUI
 
 
 struct DeckListItemView: View {
-    let deck: Deck
+    let deck: LocalDeck
     
     var subheading: String {
-        return "\(deck.cards?.count ?? 0) cards"
+        return "\(deck.cards.count) cards"
     }
     
     var body: some View {

@@ -1,0 +1,6 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+Always use the newest SwiftUI and Swift APIs. For example, make sure you use  from the Observable macro instead of ObservableObject protocol and @Published etc. 

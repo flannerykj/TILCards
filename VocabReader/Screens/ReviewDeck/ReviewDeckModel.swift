@@ -12,16 +12,36 @@ public struct ReviewCard {
     let answer: String?
     let hintAudioFile: URL?
     let answerAudioFile: URL?
+    let source: Flashcard
+}
+
+public enum ReviewState {
+    case initial
+    case inProgress(at: CardState)
+    case finished
+    
+    public enum CardState {
+        case hint
+        case awaitFlip
+        case reveal
+        case awaitScore
+    }
 }
 
 @Observable
 class ReviewDeckViewModel: NSObject {
     public let responseWaitTime: Int = 1
     public let session = AVAudioSession.sharedInstance()
-
-    public init(deck: Deck, reviewConfigs: ReviewConfigs) {
+    public let reviewConfigs: DeckReviewConfiguration
+    private let deckDataManager: DeckDataManager
+    
+    public init(deck: LocalDeck,
+                reviewConfigs: DeckReviewConfiguration,
+                deckDataManager: DeckDataManager) {
         self.deck = deck
         self.cardQueue = reviewConfigs.buildReviewQueue(from: deck)
+        self.reviewConfigs = reviewConfigs
+        self.deckDataManager = deckDataManager
     }
     
     var hint: String?
@@ -29,6 +49,13 @@ class ReviewDeckViewModel: NSObject {
     
     public var currentState: ReviewState = .initial
     
+    public var currentCard: Flashcard? {
+        currentReviewCard?.source
+    }
+    
+    private var currentReviewCard: ReviewCard?
+
+    @MainActor
     public func start() async {
         do {
             try session.setCategory(.playback)
@@ -42,15 +69,17 @@ class ReviewDeckViewModel: NSObject {
         }
     }
     
+    @MainActor
     public var isPaused: Bool = false
     
+    @MainActor
     public func pause() {
         isPaused = true
         utterer.pause()
         mediaPlayer.pause()
         timer.pause()
     }
-    
+    @MainActor
     public func resume() {
         isPaused = false
         utterer.resume()
@@ -58,20 +87,23 @@ class ReviewDeckViewModel: NSObject {
         timer.resume()
     }
     
-    public enum ReviewState {
-        case initial
-        case inProgress(at: CardState)
-        case finished
-        
-        enum CardState {
-            case hint
-            case wait
-            case reveal
+    @MainActor
+    public func flip() {
+        flipContinuation?.resume()
+        flipContinuation = nil
+    }
+
+    @MainActor
+    public func score(_ score: FSRSRating) throws {
+        guard let scoreContinuation else {
+            fatalError()
         }
+        scoreContinuation.resume(returning: score)
     }
     
+    
+    
     // MARK: - Private
-//    private var activeCard: ReviewCard?
 
     enum ReviewError: Error {
         case noActiveCard
@@ -79,21 +111,38 @@ class ReviewDeckViewModel: NSObject {
     
     private var currentPlayer: AVPlayer?
     private var cardQueue: [ReviewCard]
-    private let deck: Deck
+    private let deck: LocalDeck
     
     // Managers of pauseable, async work
     private let utterer: SpeechUtterer = .init()
     private let mediaPlayer: MediaPlayer = .init()
     private let timer: Timer = .init()
+    private var flipContinuation: CheckedContinuation<Void, Never>?
+    private var scoreContinuation: CheckedContinuation<FSRSRating, Never>?
     
     private func practiceCard(_ card: ReviewCard) async throws {
+
+        currentState = .inProgress(at: .hint)
         try await hintCard(card)
-        try await awaitAnswer()
+        
+        currentState = .inProgress(at: .awaitFlip)
+        if reviewConfigs.playMode.contains(PlayMode.manualFlip) {
+            try await timer.startTimer(seconds: responseWaitTime)
+        } else {
+            try await awaitFlip()
+        }
+        
+        currentState = .inProgress(at: .reveal)
         try await reveal(card)
+        
+        currentState = .inProgress(at: .awaitScore)
+        if reviewConfigs.playMode.contains(PlayMode.manualScore) {
+            let score = try await awaitScore()
+            try deckDataManager.scoreCard(card.source, score: score)
+        }
     }
     
     private func hintCard(_ card: ReviewCard) async throws {
-        currentState = .inProgress(at: .hint)
         hint = card.hint
         answerText = nil
         
@@ -106,13 +155,8 @@ class ReviewDeckViewModel: NSObject {
         }
     }
     
-    private func awaitAnswer() async throws {
-        currentState = .inProgress(at: .wait)
-        try await timer.startTimer(seconds: responseWaitTime)
-    }
-    
+
     private func reveal(_ card: ReviewCard) async throws {
-        currentState = .inProgress(at: .reveal)
         answerText = card.answer
         
         if let media = card.answerAudioFile {
@@ -134,6 +178,21 @@ class ReviewDeckViewModel: NSObject {
     private func onCompleteReview() {
         currentState = .finished
         print("Done!")
+    }
+    
+    private func awaitFlip() async throws {
+        flipContinuation = nil
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            flipContinuation = c
+        }
+    }
+
+    private func awaitScore() async throws -> FSRSRating {
+        scoreContinuation = nil
+        let score = await withCheckedContinuation { (c: CheckedContinuation<FSRSRating, Never>) in
+            scoreContinuation = c
+        }
+        return score
     }
 }
 

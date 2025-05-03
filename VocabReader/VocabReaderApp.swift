@@ -8,11 +8,19 @@ import SwiftData
 
 @main
 struct VocabReaderApp: App {
+
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
-            Deck.self,
-            Card.self,
+            LocalDeck.self,
+            DeckSyncInfo.self,
+            Flashcard.self,
+            Cardface.self,
+            DeckReviewConfiguration.self,
+            FlashcardReviewLog.self,
+            DeckSyncInfo.self
+            
         ])
+        
         let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
 
         do {
@@ -24,9 +32,8 @@ struct VocabReaderApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DeckListView()
+            RootView(modelContext: sharedModelContainer.mainContext)
         }
         .modelContainer(sharedModelContainer)
     }
 }
-
