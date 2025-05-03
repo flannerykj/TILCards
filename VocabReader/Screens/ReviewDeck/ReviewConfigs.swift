@@ -14,14 +14,14 @@ extension CardOrientation {
         case .frontToBack:
             return .init(hint: card.frontText,
                          answer: card.backText,
-                         hintAudioFile: card.backAudioFileURL,
-                         answerAudioFile: nil,
+                         hintAudioFile: card.frontAudioFileURL,
+                         answerAudioFile: card.backAudioFileURL,
                          source: card)
         case .backToFront:
             return .init(hint: card.backText,
                          answer: card.frontText,
-                         hintAudioFile: nil,
-                         answerAudioFile: card.backAudioFileURL,
+                         hintAudioFile: card.backAudioFileURL,
+                         answerAudioFile: card.frontAudioFileURL,
                          source: card)
         case .mixed:
             let options: [CardOrientation] = [.backToFront, .frontToBack]

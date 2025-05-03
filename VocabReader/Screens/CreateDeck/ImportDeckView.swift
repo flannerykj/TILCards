@@ -7,34 +7,22 @@ import SwiftData
 
 struct ImportDeckView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.alertsManager) var alertsManager
+    @Environment(GlobalAlertManager.self) var globalAlertManager
     @Environment(AppSettingsManager.self) var appSettingsManager
 
     @Binding var isPresented: Bool
     
-    @State
-    var showDocumentPicker: Bool = false
-
-    @State
-    var selectedURL: URL?
-    
-    @State
-    var deckName: String = "New deck"
-    
-    @State
-    var selectedTemplate: CSVColumnToCardFieldsTemplate
-
-    
+    @State var showDocumentPicker: Bool = false
+    @State var selectedURL: URL?
+    @State var deckName: String = "New deck"
+    @State var selectedTemplate: CSVColumnToCardFieldsTemplate
     @State var saveNewTemplate: Bool = false
-    
+    @State var newTemplate: CSVColumnToCardFieldsTemplate
     @Query var templates: [CSVColumnToCardFieldsTemplate]
-
-    @State
-    var newTemplate: CSVColumnToCardFieldsTemplate
     
     init(isPresented: Binding<Bool>) {
         _isPresented = isPresented
-        let newTemplate = CSVColumnToCardFieldsTemplate(templateName: "Create New",
+        let newTemplate = CSVColumnToCardFieldsTemplate(templateName: "New Template",
                                                         frontFaceMappings: [
                                                           CardfaceField.token.rawValue: 0,
                                                         ],
@@ -94,8 +82,7 @@ struct ImportDeckView: View {
         do {
             try createTemplateIfNeeded()
         } catch {
-            print(error)
-            alertsManager.showError("Unable to create new template \(selectedTemplate.templateName ?? "(Untitled)")")
+            globalAlertManager.error("Unable to create new template \(selectedTemplate.templateName ?? "(Untitled)"): \(error.localizedDescription)")
             
         }
         createDeck()
@@ -110,12 +97,12 @@ struct ImportDeckView: View {
     
     func createDeck() {
         guard let selectedURL else {
-            alertsManager.showError("Select a CSV file to import from")
+            globalAlertManager.error("Select a CSV file to import from")
             return
         }
         
         guard !deckName.isEmpty else {
-            alertsManager.showError("Provide a name for the deck")
+            globalAlertManager.error("Provide a name for the deck")
             return
         }
         
@@ -188,7 +175,7 @@ struct ImportDeckView: View {
             
             
         } catch {
-            print("ERROR: ", error)
+            globalAlertManager.error("Unable to create deck: \(error.localizedDescription)")
             try! FileManager.default.removeItem(at: deck.mediaLibURL)
         }
     }

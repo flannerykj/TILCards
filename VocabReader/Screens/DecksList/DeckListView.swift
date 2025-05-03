@@ -8,9 +8,9 @@ import SwiftData
 
 struct DeckListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.alertsManager) var alertsManager: AlertsManager
+    @Environment(GlobalAlertManager.self) var globalAlertManager
     @Environment(NavigationManager.self) private var navigationManager
-    @Environment(DeckDataManager.self) var deckDataManager: DeckDataManager
+    @Environment(DeckDataManager.self) var deckDataManager
 
     @Query private var items: [LocalDeck]
     
@@ -66,7 +66,7 @@ struct DeckListView: View {
                     try modelContext.save()
                     try FileManager.default.removeItem(at: mediaURL)
                 } catch {
-                    print(error)
+                    globalAlertManager.error("\(error.localizedDescription)")
                 }
             }
         }

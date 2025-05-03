@@ -51,6 +51,16 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
         }
         return deck.mediaLibURL.appendingPathComponent(audioFilename)
     }
+    
+    var frontAudioFileURL: URL? {
+        guard let audioFilename = frontFace?.audioFilename, !audioFilename.isEmpty else {
+            return nil
+        }
+        guard let deck else {
+            return nil
+        }
+        return deck.mediaLibURL.appendingPathComponent(audioFilename)
+    }
 
     var frontText: String {
         frontFace?.token ?? ""

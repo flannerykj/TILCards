@@ -9,18 +9,24 @@ import AVFoundation
 import Speech
 
 struct DeckDetailView: View {
+    
     let deck: LocalDeck
+    
     @Environment(NavigationManager.self) private var navigationManager
     @Environment(\.modelContext) private var modelContext
     @State var player: AVPlayer?
     
     var body: some View {
-        ZStack(alignment: .bottom) {
+        VStack {
             List {
                 Section {
                     NavigationLinkButton(label: "Cards (\(deck.cards.count))") {
                         navigationManager.navigate(to: .deckDetailCards(deck))
                     }
+                }
+                
+                Section("Stats") {
+                    ReviewDashboardView(cards: deck.cards)
                 }
                 
                 Section("Review Configuration") {
@@ -44,9 +50,8 @@ struct DeckDetailView: View {
             }
             .frame(maxWidth: .infinity)
             .background(Material.bar)
-            .padding(.bottom, 20) // Add padding to stay above safe area
+            .ignoresSafeArea(.all, edges: .bottom)
         }
-        .ignoresSafeArea(.all, edges: .bottom)
         .navigationTitle(deck.name)
     }
 }

@@ -14,6 +14,7 @@ struct ReviewDeckView: View {
     @Environment(NavigationManager.self) private var navigationManager
     @Environment(\.modelContext) private var modelContext
     @Environment(DeckDataManager.self) private var deckDataManager
+    @Environment(GlobalAlertManager.self) private var globalAlertManager
 
     init(deck: LocalDeck, reviewConfigs: DeckReviewConfiguration, deckDataManager: DeckDataManager) {
         self._model = .init(initialValue: ReviewDeckViewModel(deck: deck, reviewConfigs: reviewConfigs, deckDataManager: deckDataManager))
@@ -57,7 +58,11 @@ struct ReviewDeckView: View {
             }
         }
         .task() {
-            await model.start()
+            do {
+                try await model.start()
+            } catch {
+                globalAlertManager.error(error.localizedDescription)
+            }
         }
         .onDisappear() {
             model.pause()

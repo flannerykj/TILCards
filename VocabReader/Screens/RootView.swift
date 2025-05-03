@@ -11,13 +11,13 @@ struct RootView: View {
     
     @State private var navigationManager: NavigationManager
     @State private var deckDataManager: DeckDataManager
-    @State private var alertsManager: GlobalAlertManager
+    @State private var globalAlertManager: GlobalAlertManager
     @State private var appSettingsManager: AppSettingsManager
     
     init(modelContext: ModelContext) {
         navigationManager = NavigationManager()
         deckDataManager = DeckDataManager(modelContext: modelContext)
-        alertsManager = GlobalAlertManager()
+        globalAlertManager = GlobalAlertManager()
         appSettingsManager = try! AppSettingsManager(modelContext: modelContext)
     }
     
@@ -39,9 +39,10 @@ struct RootView: View {
                     }
             }
         }
+        .modifier(AlertHandling())
         .environment(navigationManager)
         .environment(deckDataManager)
-        .environment(alertsManager)
+        .environment(globalAlertManager)
         .environment(appSettingsManager)
     }
 }

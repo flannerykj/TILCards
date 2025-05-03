@@ -30,10 +30,68 @@ public enum ReviewState {
 
 @Observable
 class ReviewDeckViewModel: NSObject {
-    public let responseWaitTime: Int = 1
-    public let session = AVAudioSession.sharedInstance()
+
     public let reviewConfigs: DeckReviewConfiguration
-    private let deckDataManager: DeckDataManager
+    
+    public var hint: String?
+    
+    public var answerText: String?
+    
+    public var currentState: ReviewState = .initial
+    
+    public var currentCard: Flashcard? {
+        currentReviewCard?.source
+    }
+    
+    
+    public func start() async throws {
+        try session.setCategory(.playback)
+        try session.setActive(true)
+        
+        for card in cardQueue {
+            try await practiceCard(card)
+        }
+        
+        currentState = .finished
+        try session.setActive(false)
+    }
+    
+    
+    public var isPaused: Bool = false
+
+    public func pause() {
+        isPaused = true
+        utterer.pause()
+        mediaPlayer.pause()
+        timer.pause()
+    }
+    
+    public func resume() {
+        isPaused = false
+        utterer.resume()
+        mediaPlayer.resume()
+        timer.resume()
+    }
+    
+    
+    public func flip() {
+        flipContinuation?.resume()
+        flipContinuation = nil
+    }
+
+    
+    public func score(_ score: FSRSRating) throws {
+        guard let scoreContinuation else {
+            fatalError()
+        }
+        scoreContinuation.resume(returning: score)
+    }
+    
+    
+    public func finish() {
+        pause()
+    }
+    
     
     public init(deck: LocalDeck,
                 reviewConfigs: DeckReviewConfiguration,
@@ -43,64 +101,6 @@ class ReviewDeckViewModel: NSObject {
         self.reviewConfigs = reviewConfigs
         self.deckDataManager = deckDataManager
     }
-    
-    var hint: String?
-    var answerText: String?
-    
-    public var currentState: ReviewState = .initial
-    
-    public var currentCard: Flashcard? {
-        currentReviewCard?.source
-    }
-    
-    private var currentReviewCard: ReviewCard?
-
-    @MainActor
-    public func start() async {
-        do {
-            try session.setCategory(.playback)
-            try session.setActive(true)
-            for card in cardQueue {
-                try await practiceCard(card)
-            }
-            onCompleteReview()
-        } catch {
-            print(error)
-        }
-    }
-    
-    @MainActor
-    public var isPaused: Bool = false
-    
-    @MainActor
-    public func pause() {
-        isPaused = true
-        utterer.pause()
-        mediaPlayer.pause()
-        timer.pause()
-    }
-    @MainActor
-    public func resume() {
-        isPaused = false
-        utterer.resume()
-        mediaPlayer.resume()
-        timer.resume()
-    }
-    
-    @MainActor
-    public func flip() {
-        flipContinuation?.resume()
-        flipContinuation = nil
-    }
-
-    @MainActor
-    public func score(_ score: FSRSRating) throws {
-        guard let scoreContinuation else {
-            fatalError()
-        }
-        scoreContinuation.resume(returning: score)
-    }
-    
     
     
     // MARK: - Private
@@ -120,6 +120,11 @@ class ReviewDeckViewModel: NSObject {
     private var flipContinuation: CheckedContinuation<Void, Never>?
     private var scoreContinuation: CheckedContinuation<FSRSRating, Never>?
     
+    private var currentReviewCard: ReviewCard?
+    private let deckDataManager: DeckDataManager
+    private let responseWaitTime: Int = 1
+    private let session = AVAudioSession.sharedInstance()
+    
     private func practiceCard(_ card: ReviewCard) async throws {
 
         currentState = .inProgress(at: .hint)
@@ -127,9 +132,9 @@ class ReviewDeckViewModel: NSObject {
         
         currentState = .inProgress(at: .awaitFlip)
         if reviewConfigs.playMode.contains(PlayMode.manualFlip) {
-            try await timer.startTimer(seconds: responseWaitTime)
-        } else {
             try await awaitFlip()
+        } else {
+            try await timer.startTimer(seconds: responseWaitTime)
         }
         
         currentState = .inProgress(at: .reveal)
@@ -175,10 +180,6 @@ class ReviewDeckViewModel: NSObject {
         try await utterer.speak(utterance: utterance)
     }
     
-    private func onCompleteReview() {
-        currentState = .finished
-        print("Done!")
-    }
     
     private func awaitFlip() async throws {
         flipContinuation = nil
@@ -194,127 +195,8 @@ class ReviewDeckViewModel: NSObject {
         }
         return score
     }
-}
-
-
-class Timer: NSObject {
-    var remainingSeconds: Int = 0
     
-    private var continuation: CheckedContinuation<(), Error>?
-    private var activeTask: Task<(), Error>?
-    
-    func startTimer(seconds: Int) async throws {
-
-        try await withCheckedThrowingContinuation { c in
-            continuation = c
-            remainingSeconds = seconds
-            resume()
-        }
+    private func cleanup() throws {
+        try session.setActive(false)
     }
-    
-    func pause() {
-        activeTask?.cancel()
-    }
-    
-    func resume() {
-        activeTask = Task {
-            while remainingSeconds > 0 {
-                try await Task.sleep(for: .seconds(remainingSeconds))
-                remainingSeconds -= 1
-            }
-            continuation?.resume(returning: ())
-        }
-    }
-}
-
-class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
-    
-    func pause() {
-        player.pause()
-    }
-    func resume() {
-        player.play()
-    }
-    
-    func play(media: URL) async throws {
-        if let continuation {
-            continuation.resume(throwing: MediaPlayerError.cancelled)
-            self.continuation = nil
-        }
-        let item = AVPlayerItem(url: media)
-        NotificationCenter.default
-            .addObserver(self,
-                         selector: #selector(playerDidFinishPlaying),
-                         name: .AVPlayerItemDidPlayToEndTime,
-                         object: item)
-
-        try await withCheckedThrowingContinuation { c in
-            continuation = c
-            player.replaceCurrentItem(with: item)
-            player.volume = 1.5
-            player.play()
-        }
-    }
-    
-    @objc func playerDidFinishPlaying() {
-        continuation?.resume(returning: ())
-        continuation = nil
-    }
-    
-    private var continuation: CheckedContinuation<(), Error>?
-    private let player: AVPlayer = .init()
-    private var currentItem: AVPlayerItem?
-
-    enum MediaPlayerError: Error {
-        case cancelled
-    }
-}
-
-class SpeechUtterer: NSObject, AVSpeechSynthesizerDelegate {
-    override init() {
-        super.init()
-        synthesizer.delegate = self
-    }
-    
-    func pause() {
-        synthesizer.pauseSpeaking(at: .immediate)
-    }
-    func resume() {
-        synthesizer.continueSpeaking()
-    }
-    
-    func speak(utterance: AVSpeechUtterance) async throws {
-        currentUtterance = utterance
-        
-        if let continuation {
-            continuation.resume(throwing: SpeechUttererError.cancelled)
-            self.continuation = nil
-        }
-        
-        try await withCheckedThrowingContinuation { c in
-            continuation = c
-        
-            synthesizer.speak(utterance)
-        }
-    }
-    
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        guard utterance == currentUtterance else { return }
-        continuation?.resume(returning: ())
-        continuation = nil
-    }
-    
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        guard utterance == currentUtterance else { return }
-        continuation?.resume(throwing: SpeechUttererError.cancelled)
-        continuation = nil
-    }
-    
-    enum SpeechUttererError: Error {
-        case cancelled
-    }
-    
-    private var continuation: CheckedContinuation<(), Error>?
-    private var currentUtterance: AVSpeechUtterance?
-    private let synthesizer = AVSpeechSynthesizer()
 }

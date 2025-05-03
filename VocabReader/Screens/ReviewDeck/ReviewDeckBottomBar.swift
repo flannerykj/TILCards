@@ -9,6 +9,8 @@ import SwiftUI
 struct ReviewDeckBottomBar: View {
     let state: ReviewState.CardState
     let model: ReviewDeckViewModel
+    
+    @Environment(GlobalAlertManager.self) var globalAlertManager
 
     var body: some View {
         switch state {
@@ -30,7 +32,7 @@ struct ReviewDeckBottomBar: View {
                             do {
                                 try model.score(score)
                             } catch {
-                                print(error)
+                                globalAlertManager.error("Failed to save card score: \(error.localizedDescription)")
                             }
                         }
                     }
