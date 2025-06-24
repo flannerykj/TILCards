@@ -35,6 +35,8 @@ struct RootView: View {
                                            deckDataManager: deckDataManager)
                         case .deckDetailCards(let deck):
                             CardListView(cards: deck.cards)
+                        case .editableCardDetail(let card, let deck):
+                            CardDetailView(deck: deck, card: card)
                         }
                     }
             }

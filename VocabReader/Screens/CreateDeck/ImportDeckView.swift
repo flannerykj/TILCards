@@ -5,7 +5,15 @@ import SwiftUI
 import CSV
 import SwiftData
 
+enum CreateDeckState: Equatable {
+    case ready
+    case saving
+    case error(String)
+    case completed
+}
 struct ImportDeckView: View {
+    let deckDataSource: DeckImportSource
+    
     @Environment(\.modelContext) private var modelContext
     @Environment(GlobalAlertManager.self) var globalAlertManager
     @Environment(AppSettingsManager.self) var appSettingsManager
@@ -19,10 +27,14 @@ struct ImportDeckView: View {
     @State var saveNewTemplate: Bool = false
     @State var newTemplate: CSVColumnToCardFieldsTemplate
     @Query var templates: [CSVColumnToCardFieldsTemplate]
+    @Environment(\.dismiss) var dismiss
+    @State var state: CreateDeckState = .ready
     
-    init(isPresented: Binding<Bool>) {
+    init(deckDataSource: DeckImportSource, isPresented: Binding<Bool>) {
+        self.deckDataSource = deckDataSource
         _isPresented = isPresented
-        let newTemplate = CSVColumnToCardFieldsTemplate(templateName: "New Template",
+        let newTemplate = CSVColumnToCardFieldsTemplate(uuidColumnMapping: deckDataSource == .googleSheetsCSV ? 0 : nil,
+                                                        templateName: "New Template",
                                                         frontFaceMappings: [
                                                           CardfaceField.token.rawValue: 0,
                                                         ],
@@ -36,30 +48,51 @@ struct ImportDeckView: View {
     }
     
     var body: some View {
-        VStack {
-            Form {
-                TextField("Deck name", text: $deckName)
-                
-                Button(action: pickFiles, label: {
-                    Text("Pick files")
-                })
-                
-                if let selectedURL {
-                    Text(selectedURL.relativePath)
+        NavigationStack {
+            VStack {
+                Form {
+                    TextFormField(label: "Deck name", text: $deckName)
+                    
+                    switch deckDataSource {
+                    case .localCSV:
+                        Button(action: pickFiles, label: {
+                            Text("Pick files")
+                        })
+                    case .googleSheetsCSV:
+                        TextFormField(label: "URL", text: .init(get: { selectedURL?.absoluteString ?? ""},
+                                                                set: { selectedURL = URL(string: $0) }))
+                    case .empty:
+                        EmptyView()
+                    }
+                    
+                    if let selectedURL {
+                        Text(selectedURL.relativePath)
+                    }
+                    
+                    
+                    CSVTemplateSelectionView(selectedTemplate: $selectedTemplate,
+                                             allTemplates: templates,
+                                             saveTemplate: $saveNewTemplate,
+                                             newTemplate: $newTemplate)
+                    
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel", role: .destructive) {
+                        isPresented = false
+                    }
                 }
                 
-                
-                CSVTemplateSelectionView(selectedTemplate: $selectedTemplate,
-                                         allTemplates: templates,
-                                         saveTemplate: $saveNewTemplate,
-                                         newTemplate: $newTemplate)
-                
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(action: save, label: {
+                        Text("Save")
+                    })
+                    .disabled(selectedURL == nil || state != .ready)
+                }
             }
-            Button(action: save, label: {
-                Text("Save")
-            })
-            .disabled(selectedURL == nil)
         }
+        .navigationTitle(deckDataSource.title)
         .sheet(isPresented: $showDocumentPicker, content: {
             DocumentPicker(didPickDocumentsAt: didPickDocumentsAt)
                 .ignoresSafeArea(
@@ -67,6 +100,7 @@ struct ImportDeckView: View {
                     edges: .all
                 )
         })
+        .interactiveDismissDisabled()
     }
     
     
@@ -79,28 +113,33 @@ struct ImportDeckView: View {
     }
     
     func save() {
-        do {
-            try createTemplateIfNeeded()
-        } catch {
-            globalAlertManager.error("Unable to create new template \(selectedTemplate.templateName ?? "(Untitled)"): \(error.localizedDescription)")
-            
+        guard state == .ready else {
+            globalAlertManager.error("Already saving")
+            return
         }
-        createDeck()
-        isPresented = false
+        state = .saving
+        Task {
+            try createTemplateIfNeeded()
+            do {
+                try await createDeck()
+                state = .completed
+                isPresented = false
+            } catch {
+                state = .ready
+                globalAlertManager.error(error.localizedDescription)
+            }
+        }
     }
+    
     func createTemplateIfNeeded() throws {
         if saveNewTemplate {
             modelContext.insert(selectedTemplate)
             try modelContext.save()
         }
     }
+
     
-    func createDeck() {
-        guard let selectedURL else {
-            globalAlertManager.error("Select a CSV file to import from")
-            return
-        }
-        
+    func createDeck() async throws {
         guard !deckName.isEmpty else {
             globalAlertManager.error("Provide a name for the deck")
             return
@@ -112,40 +151,43 @@ struct ImportDeckView: View {
 
             var mediaFileNames: [String] = []
             
-            let rows = try CSVReader(string: try String(contentsOf: selectedURL, encoding: .utf8), delimiter: "\t")
-            
-            while let rowCells = rows.next() {
+            if let cardData = try await deckDataSource.createCSV(from: selectedURL) {
+                let rows = try CSVReader(string: cardData,
+                                         delimiter: UnicodeScalar(selectedTemplate.delimiter.rawValue)!)
                 
-                var frontAudioFilename: String?
-                var frontToken: String?
-                
-                var backAudioFilename: String?
-                var backToken: String?
-                
-                if let frontFaceTokenCol = selectedTemplate[.front, .token] {
-                    frontToken = rowCells[frontFaceTokenCol]
+                while let rowCells = rows.next() {
+                    
+                    var frontAudioFilename: String?
+                    var frontToken: String?
+                    
+                    var backAudioFilename: String?
+                    var backToken: String?
+                    
+                    if let frontFaceTokenCol = selectedTemplate[.front, .token] {
+                        frontToken = rowCells[frontFaceTokenCol]
+                    }
+                    if let backFaceTokenCol = selectedTemplate[.back, .token] {
+                        backToken = rowCells[backFaceTokenCol]
+                    }
+                    if let frontFaceAudioCol = selectedTemplate[.front, .audioFilename] {
+                        frontAudioFilename = rowCells[frontFaceAudioCol]
+                    }
+                    if let backFaceAudioCol = selectedTemplate[.back, .audioFilename] {
+                        backAudioFilename = rowCells[backFaceAudioCol]
+                    }
+                    
+                    if let backAudioFilename, !backAudioFilename.isEmpty {
+                        mediaFileNames.append(backAudioFilename)
+                    }
+                    if let frontAudioFilename, !frontAudioFilename.isEmpty {
+                        mediaFileNames.append(frontAudioFilename)
+                    }
+                    
+                    let frontFace = Cardface(token: frontToken, audioFilename: frontAudioFilename)
+                    let backFace = Cardface(token: backToken, audioFilename: backAudioFilename)
+                    let card = Flashcard(frontFace: frontFace, backFace: backFace, deck: deck, fsrsInfo: .init())
+                    cards.append(card)
                 }
-                if let backFaceTokenCol = selectedTemplate[.back, .token] {
-                    backToken = rowCells[backFaceTokenCol]
-                }
-                if let frontFaceAudioCol = selectedTemplate[.front, .audioFilename] {
-                    frontAudioFilename = rowCells[frontFaceAudioCol]
-                }
-                if let backFaceAudioCol = selectedTemplate[.back, .audioFilename] {
-                    backAudioFilename = rowCells[backFaceAudioCol]
-                }
-                
-                if let backAudioFilename, !backAudioFilename.isEmpty {
-                    mediaFileNames.append(backAudioFilename)
-                }
-                if let frontAudioFilename, !frontAudioFilename.isEmpty {
-                    mediaFileNames.append(frontAudioFilename)
-                }
-                
-                let frontFace = Cardface(token: frontToken, audioFilename: frontAudioFilename)
-                let backFace = Cardface(token: backToken, audioFilename: backAudioFilename)
-                let card = Flashcard(frontFace: frontFace, backFace: backFace, deck: deck, fsrsInfo: .init())
-                cards.append(card)
             }
             
 
@@ -156,24 +198,23 @@ struct ImportDeckView: View {
             try FileManager.default.createDirectory(at: deck.mediaLibURL,
                                                     withIntermediateDirectories: true)
 
-            for mediaFileName in mediaFileNames {
-                let url = selectedURL
-                    .deletingLastPathComponent()
-                    .appendingPathComponent("media")
-                    .appendingPathComponent(mediaFileName)
-
-                guard FileManager.default.fileExists(atPath: url.relativePath) else {
-                    Logger.shared.error("couldn't find referenced media \(mediaFileName)")
-                    continue
+            
+            if let selectedURL, deckDataSource == .localCSV { // TODO - make configureable via template
+                for mediaFileName in mediaFileNames {
+                    let url = selectedURL
+                        .deletingLastPathComponent()
+                        .appendingPathComponent("media")
+                        .appendingPathComponent(mediaFileName)
+                    
+                    guard FileManager.default.fileExists(atPath: url.relativePath) else {
+                        Logger.shared.error("couldn't find referenced media \(mediaFileName)")
+                        continue
+                    }
+                    let destination = deck.mediaLibURL.appendingPathComponent(mediaFileName)
+                    print("destination: \(destination)")
+                    try FileManager.default.copyItem(at: url, to: destination)
                 }
-                let destination = deck.mediaLibURL.appendingPathComponent(mediaFileName)
-                print("destination: \(destination)")
-                try FileManager.default.copyItem(at: url, to: destination)
             }
-            
-            print("Saved!")
-            
-            
         } catch {
             globalAlertManager.error("Unable to create deck: \(error.localizedDescription)")
             try! FileManager.default.removeItem(at: deck.mediaLibURL)
@@ -221,8 +262,6 @@ struct ImportDeckView: View {
     
 
 }
-
-
 
 func getValidFilesAt(_ url: URL) throws -> [URL] {
     if url.isFileURL  {

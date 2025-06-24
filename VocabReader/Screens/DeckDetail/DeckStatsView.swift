@@ -18,7 +18,7 @@ struct ReviewDashboardView: View {
     }
         
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(alignment: .leading, spacing: 16) {
             // Header
             HStack {
                 Text("Grade")
@@ -58,6 +58,7 @@ struct ReviewDashboardView: View {
                 .foregroundColor(.secondary)
                 .padding(.top, 4)
         }
+        .frame(maxWidth: .infinity)
     }
     
     

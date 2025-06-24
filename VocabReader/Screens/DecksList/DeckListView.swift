@@ -14,38 +14,55 @@ struct DeckListView: View {
 
     @Query private var items: [LocalDeck]
     
-    @State
-    var showImportDeck: Bool = false
+    @State var isCreatingNewDeck: DeckImportSource? = nil
+    @State var stagedForDeletion: IndexSet?
     
-    @State
-    var stagedForDeletion: IndexSet?
+    var showImportDeckModel: Binding<Bool> {
+        .init(get: {
+            isCreatingNewDeck != nil
+        }, set: {
+            if !$0 {
+                isCreatingNewDeck = nil
+            }
+        })
+    }
     
     var body: some View {
+        if items.isEmpty {
+            VStack(alignment: .leading) {
+                Text("No decks")
+            }
+        }
         List {
+
             ForEach(items) { deck in
                 DeckListItemView(deck: deck)
                     .onTapGesture {
                     navigationManager.navigate(to: .deckDetail(deck))
                 }
             }
-            .onDelete(perform: deleteDecks)
+            .onDelete(perform: confirmDeleteDecks)
         }
         .navigationSplitViewColumnWidth(min: 180, ideal: 200)
         .navigationTitle("Decks")
         .toolbar {
-            ToolbarItem {   
-                Button(action: importDeck) {
-                    Label("Import Deck", systemImage: "plus")
-                }
-            }
-        }
-        .sheet(isPresented: $showImportDeck) {
-            ImportDeckView(isPresented: $showImportDeck)
+                            ToolbarItem(placement: .primaryAction) {
+                                Menu {
+                                    ForEach(DeckImportSource.allCases, id: \.rawValue) { source in
+                                        Button(source.title) {
+                                            isCreatingNewDeck = source
+                                        }
+                                    }
+                                } label: {
+                                    Image(systemName: "plus")
+                                        .imageScale(.large)
+                                }
+                            }
+                        }
+        .sheet(isPresented: showImportDeckModel) {
+            ImportDeckView(deckDataSource: isCreatingNewDeck!, isPresented: showImportDeckModel)
         }
         .alert("Delete deck?", isPresented: .init(get: { stagedForDeletion != nil}, set: { if !$0 { stagedForDeletion = nil } })) {
-            Button("Cancel") {
-                stagedForDeletion = nil
-            }
             Button("Delete", role: .destructive) {
                 guard let stagedForDeletion else { fatalError() }
                 deleteDecks(offsets: stagedForDeletion)
@@ -53,10 +70,10 @@ struct DeckListView: View {
         }
     }
     
-    func importDeck() {
-        showImportDeck = true
+    private func confirmDeleteDecks(offsets: IndexSet) {
+        stagedForDeletion = offsets
     }
-
+    
     private func deleteDecks(offsets: IndexSet) {
         withAnimation {
             for index in offsets {

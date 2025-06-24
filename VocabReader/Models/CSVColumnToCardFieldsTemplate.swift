@@ -58,6 +58,7 @@ public final class CSVColumnToCardFieldsTemplate {
     var templateName: String?
     
     // Map a field of `Cardface` model to a column index
+    var uuidColumnMapping: Int?
     var frontFaceMappings: [String: Int]
     var backFaceMappings: [String: Int]
     var ignoreFirstRows: Int = 0
@@ -87,7 +88,8 @@ public final class CSVColumnToCardFieldsTemplate {
         }
     }
     
-    init(templateName: String? = nil,
+    init(uuidColumnMapping: Int?,
+         templateName: String? = nil,
          frontFaceMappings: [String: Int],
          backFaceMappings: [String: Int],
          ignoreFirstRows: Int,

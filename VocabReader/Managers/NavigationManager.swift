@@ -4,6 +4,7 @@ enum NavigationDestination: Equatable, Hashable {
     case deckDetail(LocalDeck)
     case reviewDeck(LocalDeck)
     case deckDetailCards(LocalDeck)
+    case editableCardDetail(Flashcard, LocalDeck)
 }
 
 @Observable

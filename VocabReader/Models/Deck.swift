@@ -8,7 +8,7 @@ import SwiftData
 
 
 @Model
-public final class LocalDeck: @unchecked Sendable {
+public final class LocalDeck{
     var uuid: UUID
     var name: String = "Unnamed"
     var createdAt: Date = Date.now

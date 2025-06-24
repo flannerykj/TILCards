@@ -24,26 +24,36 @@ struct CSVTemplateSelectionView: View {
         Group {
             Section(header: Text("CSV Columns Mapping")) {
                 
-                Picker("Select a Template", selection: $selectedTemplate) {
-                    ForEach([newTemplate] + allTemplates, id: \.self) { template in
-                        Text(template.templateName ?? "Untitled")
-                            .tag(Optional(template))
-                    }
-                }
-                .pickerStyle(.menu)
+//                Picker("Select a Template", selection: $selectedTemplate) {
+//                    ForEach([newTemplate] + allTemplates, id: \.self) { template in
+//                        Text(template.templateName ?? "Untitled")
+//                            .tag(Optional(template))
+//                    }
+//                }
+//                .pickerStyle(.menu)
                 
                 if selectedTemplate == newTemplate {
-                    Toggle("Save this template", isOn: $saveTemplate)
-                    if saveTemplate {
-                        TextFormField(label: "Template Name", text: Binding(
-                            get: { selectedTemplate.templateName ?? "" },
-                            set: { selectedTemplate.templateName = $0 }
-                        ))
-                    }
+//                    Toggle("Save this template", isOn: $saveTemplate)
+//                    if saveTemplate {
+//                        TextFormField(label: "Template Name", text: Binding(
+//                            get: { selectedTemplate.templateName ?? "" },
+//                            set: { selectedTemplate.templateName = $0 }
+//                        ))
+//                    }
                     
                     Stepper("Ignore First Rows: \(selectedTemplate.ignoreFirstRows)", value: $selectedTemplate.ignoreFirstRows, in: 0...10)
                     
-                    
+                    TextFormField(label: "Card uuid", text: .init(get: {
+                        if let colIndex = selectedTemplate.uuidColumnMapping { return String(colIndex) }
+                        return ""
+                    }, set: {
+                        if let colIndex = Int($0) {
+                            selectedTemplate.uuidColumnMapping = colIndex
+                        } else {
+                            selectedTemplate.uuidColumnMapping = nil
+                        }
+                    }))
+
                     CardfaceFormFields(cardFace: .front, template: $selectedTemplate)
                     CardfaceFormFields(cardFace: .back, template: $selectedTemplate)
                 }
@@ -85,5 +95,4 @@ struct CardfaceFormFields: View {
             }
         }
     }
-    
 }

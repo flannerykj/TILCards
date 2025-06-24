@@ -14,6 +14,8 @@ struct TextFormField: View {
     var body: some View {
         HStack {
                     Text(label)
+                        .foregroundColor(.secondary)
+            
                     TextField("", text: $text)
                         .textFieldStyle(.plain)
                         .multilineTextAlignment(.trailing)
