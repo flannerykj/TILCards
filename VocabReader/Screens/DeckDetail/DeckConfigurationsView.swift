@@ -63,7 +63,15 @@ struct DeckConfigurationsView: View {
                     Text(choice.label).tag(Optional(choice.rawValue))
                 }
             }
-            .pickerStyle(.menu)        
+            .pickerStyle(.menu)
+        
+        HStack {
+            Toggle("Speak", isOn: .init(get: {
+                deck.reviewConfigs?.speak ?? false
+            }, set: {
+                deck.reviewConfigs?.speak = $0
+            }))
+        }
     }
 }
 

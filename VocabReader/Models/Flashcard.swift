@@ -8,6 +8,8 @@ import SwiftData
 
 @Model
 public final class Flashcard: Identifiable, @unchecked Sendable {
+    var uuid: String = UUID().uuidString
+    
     @Relationship
     var parentDeck: LocalDeck?
     
@@ -22,7 +24,9 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
     var deck: LocalDeck?
     
     
-    init(frontFace: Cardface, backFace: Cardface, deck: LocalDeck?, fsrsInfo: FSRSCard) {
+    init(uuid: String? = nil,
+         frontFace: Cardface, backFace: Cardface, deck: LocalDeck?, fsrsInfo: FSRSCard) {
+        self.uuid = uuid ?? UUID().uuidString
         self.frontFace = frontFace
         self.backFace = backFace
         self.deck = deck
@@ -68,5 +72,16 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
     
     var backText: String {
         backFace?.token ?? ""
+    }
+    
+    func copyContentsOf(_ otherCard: Flashcard) {
+        self.frontFace?.token = otherCard.frontFace?.token ?? ""
+        self.frontFace?.audioFilename = otherCard.frontFace?.audioFilename ?? ""
+        self.frontFace?.context = otherCard.frontFace?.context ?? [:]
+
+        self.backFace?.token = otherCard.backFace?.token ?? ""
+        self.backFace?.audioFilename = otherCard.backFace?.audioFilename ?? ""
+        self.backFace?.context = otherCard.backFace?.context ?? [:]
+
     }
 }

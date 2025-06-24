@@ -12,15 +12,18 @@ public final class DeckReviewConfiguration {
     var rawRevisionAlgorithm: String
     var rawPlayMode: Int 
     var numberOfCards: Int
+    var speak: Bool = false
     
     init(cardOrientation: CardOrientation = .frontToBack,
          revisionAlgorithm: ReviewAlogorithm = .fsrs,
          numberOfCards: Int = 10,
-         playMode: PlayMode = .manual) {
+         playMode: PlayMode = .manual,
+         speak: Bool = false) {
         self.rawCardOrientation = cardOrientation.rawValue
         self.rawRevisionAlgorithm = revisionAlgorithm.rawValue
         self.numberOfCards = numberOfCards
         self.rawPlayMode = playMode.rawValue
+        self.speak = speak
     }
     
     static let defaults = DeckReviewConfiguration()

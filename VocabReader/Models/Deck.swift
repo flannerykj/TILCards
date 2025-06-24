@@ -39,6 +39,10 @@ public final class LocalDeck{
 }
 
 extension LocalDeck {
+    var isSyncedDeck: Bool {
+        syncInfo != nil
+    }
+    
     var cards: [Flashcard] {
         get {
             _cards ?? []

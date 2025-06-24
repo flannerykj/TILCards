@@ -34,7 +34,7 @@ struct RootView: View {
                                            reviewConfigs: deck.reviewConfigs ?? .defaults,
                                            deckDataManager: deckDataManager)
                         case .deckDetailCards(let deck):
-                            CardListView(cards: deck.cards)
+                            CardListView(deck: deck)
                         case .editableCardDetail(let card, let deck):
                             CardDetailView(deck: deck, card: card)
                         }

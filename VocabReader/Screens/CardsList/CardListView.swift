@@ -8,7 +8,7 @@ import SwiftUI
 
 
 struct CardListView: View {
-    let cards: [Flashcard]
+    @Bindable var deck: LocalDeck
     @Environment(\.modelContext) var modelContext
     @Environment(NavigationManager.self) var navigationManager
     @Environment(GlobalAlertManager.self) var globalAlertManager
@@ -17,7 +17,7 @@ struct CardListView: View {
 
     var body: some View {
         List {
-            ForEach(cards, id: \.id) { card in
+            ForEach(deck.cards, id: \.id) { card in
                 Section {
                     VStack(alignment: .leading) {
                         Text(card.frontText)
@@ -45,16 +45,19 @@ struct CardListView: View {
     }
     
     private func deleteCards(offsets: IndexSet) {
+        
         withAnimation {
             for index in offsets {
                 do {
-                    if let mediaURL = cards[index].backAudioFileURL {
+                    let card = deck.cards[index]
+                    if let mediaURL = card.backAudioFileURL {
                         try FileManager.default.removeItem(at: mediaURL)
                     }
-                    if let mediaURL = cards[index].frontAudioFileURL {
+                    if let mediaURL = card.frontAudioFileURL {
                         try FileManager.default.removeItem(at: mediaURL)
                     }
-                    modelContext.delete(cards[index])
+                    deck.cards.remove(at: index)
+                    modelContext.delete(card)
                     try modelContext.save()
                 } catch {
                     globalAlertManager.error("\(error.localizedDescription)")

@@ -80,8 +80,8 @@ struct DeckListView: View {
                 modelContext.delete(items[index])
                 do {
                     let mediaURL = items[index].mediaLibURL
-                    try modelContext.save()
                     try FileManager.default.removeItem(at: mediaURL)
+                    try modelContext.save()
                 } catch {
                     globalAlertManager.error("\(error.localizedDescription)")
                 }

@@ -23,28 +23,13 @@ struct ImportDeckView: View {
     @State var showDocumentPicker: Bool = false
     @State var selectedURL: URL?
     @State var deckName: String = "New deck"
-    @State var selectedTemplate: CSVColumnToCardFieldsTemplate
-    @State var saveNewTemplate: Bool = false
-    @State var newTemplate: CSVColumnToCardFieldsTemplate
-    @Query var templates: [CSVColumnToCardFieldsTemplate]
+    @State var selectedTemplate: CSVToCardTemplate = .TIL
     @Environment(\.dismiss) var dismiss
     @State var state: CreateDeckState = .ready
     
     init(deckDataSource: DeckImportSource, isPresented: Binding<Bool>) {
         self.deckDataSource = deckDataSource
         _isPresented = isPresented
-        let newTemplate = CSVColumnToCardFieldsTemplate(uuidColumnMapping: deckDataSource == .googleSheetsCSV ? 0 : nil,
-                                                        templateName: "New Template",
-                                                        frontFaceMappings: [
-                                                          CardfaceField.token.rawValue: 0,
-                                                        ],
-                                                        backFaceMappings: [
-                                                          CardfaceField.token.rawValue: 1,
-                                                        ],
-                                                        ignoreFirstRows: 0,
-                                                        delimiter: .tab)
-        _newTemplate = .init(initialValue: newTemplate)
-        selectedTemplate = newTemplate
     }
     
     var body: some View {
@@ -70,11 +55,15 @@ struct ImportDeckView: View {
                     }
                     
                     
-                    CSVTemplateSelectionView(selectedTemplate: $selectedTemplate,
-                                             allTemplates: templates,
-                                             saveTemplate: $saveNewTemplate,
-                                             newTemplate: $newTemplate)
-                    
+                    if deckDataSource != .empty {
+                        Picker("Template", selection: $selectedTemplate) {
+                            ForEach(CSVToCardTemplate.allCases) { template in
+                                Text(template.rawValue).tag(template)
+                            }
+                        }
+                        .pickerStyle(.inline)
+                        
+                    }
                 }
             }
             .toolbar {
@@ -88,7 +77,7 @@ struct ImportDeckView: View {
                     Button(action: save, label: {
                         Text("Save")
                     })
-                    .disabled(selectedURL == nil || state != .ready)
+                    .disabled((deckDataSource != .empty && selectedURL == nil) || state != .ready)
                 }
             }
         }
@@ -119,7 +108,6 @@ struct ImportDeckView: View {
         }
         state = .saving
         Task {
-            try createTemplateIfNeeded()
             do {
                 try await createDeck()
                 state = .completed
@@ -131,66 +119,31 @@ struct ImportDeckView: View {
         }
     }
     
-    func createTemplateIfNeeded() throws {
-        if saveNewTemplate {
-            modelContext.insert(selectedTemplate)
-            try modelContext.save()
-        }
-    }
-
-    
     func createDeck() async throws {
         guard !deckName.isEmpty else {
             globalAlertManager.error("Provide a name for the deck")
             return
         }
         
-        let deck = LocalDeck(name: deckName)
-        var cards: [Flashcard] = []
-        do {
-
-            var mediaFileNames: [String] = []
-            
-            if let cardData = try await deckDataSource.createCSV(from: selectedURL) {
-                let rows = try CSVReader(string: cardData,
-                                         delimiter: UnicodeScalar(selectedTemplate.delimiter.rawValue)!)
-                
-                while let rowCells = rows.next() {
-                    
-                    var frontAudioFilename: String?
-                    var frontToken: String?
-                    
-                    var backAudioFilename: String?
-                    var backToken: String?
-                    
-                    if let frontFaceTokenCol = selectedTemplate[.front, .token] {
-                        frontToken = rowCells[frontFaceTokenCol]
-                    }
-                    if let backFaceTokenCol = selectedTemplate[.back, .token] {
-                        backToken = rowCells[backFaceTokenCol]
-                    }
-                    if let frontFaceAudioCol = selectedTemplate[.front, .audioFilename] {
-                        frontAudioFilename = rowCells[frontFaceAudioCol]
-                    }
-                    if let backFaceAudioCol = selectedTemplate[.back, .audioFilename] {
-                        backAudioFilename = rowCells[backFaceAudioCol]
-                    }
-                    
-                    if let backAudioFilename, !backAudioFilename.isEmpty {
-                        mediaFileNames.append(backAudioFilename)
-                    }
-                    if let frontAudioFilename, !frontAudioFilename.isEmpty {
-                        mediaFileNames.append(frontAudioFilename)
-                    }
-                    
-                    let frontFace = Cardface(token: frontToken, audioFilename: frontAudioFilename)
-                    let backFace = Cardface(token: backToken, audioFilename: backAudioFilename)
-                    let card = Flashcard(frontFace: frontFace, backFace: backFace, deck: deck, fsrsInfo: .init())
-                    cards.append(card)
+        var deckSyncInfo: DeckSyncInfo?
+            switch deckDataSource {
+            case .localCSV, .empty:
+                deckSyncInfo = nil
+            case .googleSheetsCSV:
+                guard let selectedURL else {
+                    throw ErrorMessage("URL must be selected")
                 }
+                deckSyncInfo = .init(syncURLString: selectedURL.absoluteString, template: selectedTemplate)
             }
-            
 
+        
+        let deck = LocalDeck(name: deckName, syncInfo: deckSyncInfo)
+        do {
+            let (cards, mediaFileNames) = try await CardBuilder.buildCards(for: deck,
+                                               selectedURL: selectedURL,
+                                               deckDataSource: deckDataSource,
+                                                                           selectedTemplate: selectedTemplate)
+            
             deck.cards = cards
             
             modelContext.insert(deck)
@@ -216,8 +169,11 @@ struct ImportDeckView: View {
                 }
             }
         } catch {
+            Logger.shared.error(error.localizedDescription)
             globalAlertManager.error("Unable to create deck: \(error.localizedDescription)")
-            try! FileManager.default.removeItem(at: deck.mediaLibURL)
+            do {
+                try FileManager.default.removeItem(at: deck.mediaLibURL)
+            } catch {}
         }
     }
     

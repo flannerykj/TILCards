@@ -11,9 +11,7 @@ import SwiftData
 class AppSettings {
     var uuid: UUID
     
-    @Relationship
-    var defaultImportTemplate: CSVColumnToCardFieldsTemplate?
-    
+
     init() {
         self.uuid = .init()
     }

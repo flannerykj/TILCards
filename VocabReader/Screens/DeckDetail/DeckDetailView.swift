@@ -10,7 +10,7 @@ import Speech
 
 struct DeckDetailView: View {
     
-    let deck: LocalDeck
+    @Bindable var deck: LocalDeck
     
     @Environment(NavigationManager.self) private var navigationManager
     @Environment(GlobalAlertManager.self) private var globalAlertManager
@@ -21,11 +21,19 @@ struct DeckDetailView: View {
     @State private var showRenamePrompt = false
     @State private var showDeleteConfirm = false
     @State private var newDeckName: String = ""
-
+    @State private var isUpdating: Bool = false
     
     var body: some View {
         VStack {
+
             List {
+                if let lastSynced = deck.syncInfo?.lastSyncedAt {
+                    Text("Last synced at: \(lastSynced.formatted())")
+                        .font(.footnote)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+
+                }
                 Section {
                     NavigationLinkButton(label: "Cards (\(deck.cards.count))") {
                         navigationManager.navigate(to: .deckDetailCards(deck))
@@ -62,8 +70,16 @@ struct DeckDetailView: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    Button("Add card", action: addCard)
+                    if !deck.isSyncedDeck {
+                        HStack {
+                            Image(systemName: "plus")
+                            Button("Add card", action: addCard)
+                        }
+                    }
                     Button("Rename deck", action: renameDeck)
+                    if deck.isSyncedDeck {
+                        Button("Refresh", action: updateSyncedDeck)
+                    }
                     Button("Delete", role: .destructive, action: deleteDeck)
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -93,7 +109,7 @@ struct DeckDetailView: View {
         }
         .navigationTitle(deck.name)
     }
-    
+
     func renameDeck() {
         newDeckName = deck.name
         showRenamePrompt = true
@@ -110,6 +126,38 @@ struct DeckDetailView: View {
                             fsrsInfo: .init())
         
         navigationManager.navigate(to: .editableCardDetail(newCard, deck))
+    }
+    
+    func updateSyncedDeck() {
+        isUpdating = true
+        Task {
+            do {
+                guard let syncInfo = deck.syncInfo,
+                      let template = CSVToCardTemplate(rawValue: syncInfo.templateID),
+                      let url = URL(string: syncInfo.syncURLString) else {
+                    throw ErrorMessage("Missing sync info for deck \(deck.name)")
+                }
+                
+                var existingByUUID = Dictionary(uniqueKeysWithValues: deck.cards.map { ($0.uuid, $0) })
+                let (newCards, _) =  try await CardBuilder.buildCards(for: deck,
+                                                                      selectedURL: url,
+                                                                      deckDataSource: .googleSheetsCSV,
+                                                                      selectedTemplate: template)
+                for newCard in newCards {
+                    if let existing = existingByUUID[newCard.uuid] {
+                        existing.copyContentsOf(newCard)
+                    } else {
+                        existingByUUID[newCard.uuid] = newCard
+                    }
+                }
+                deck.cards = Array(existingByUUID.values)
+                deck.syncInfo?.lastSyncedAt = .init()
+                try modelContext.save()
+                isUpdating = false
+            } catch {
+                isUpdating = false
+            }
+        }
     }
 }
 

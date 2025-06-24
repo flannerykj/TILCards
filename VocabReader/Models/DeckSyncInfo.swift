@@ -10,9 +10,11 @@ import SwiftData
 @Model
 public final class DeckSyncInfo {
     var lastSyncedAt: Date?
-    var syncURLString: String?
+    var syncURLString: String = ""
+    var templateID: String = ""
     
-    init(syncURLString: String) {
+    init(syncURLString: String, template: CSVToCardTemplate) {
+        self.templateID = template.rawValue
         self.syncURLString = syncURLString
     }
 }

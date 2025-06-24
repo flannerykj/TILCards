@@ -151,12 +151,14 @@ class ReviewDeckViewModel: NSObject {
         hint = card.hint
         answerText = nil
         
-        if let media = card.hintAudioFile {
-            try await mediaPlayer.play(media: media)
-        } else if let answer = card.hint {
-            try await speak(answer, language: "en-US") // TODO -= make configureable
-        } else {
-            fatalError()
+        if reviewConfigs.speak {
+            if let media = card.hintAudioFile {
+                try await mediaPlayer.play(media: media)
+            } else if let answer = card.hint {
+                try await speak(answer, language: "en-US") // TODO -= make configureable
+            } else {
+                fatalError()
+            }
         }
     }
     
@@ -164,12 +166,14 @@ class ReviewDeckViewModel: NSObject {
     private func reveal(_ card: ReviewCard) async throws {
         answerText = card.answer
         
-        if let media = card.answerAudioFile {
-            try await mediaPlayer.play(media: media)
-        } else if let answer = card.answer {
-            try await speak(answer, language: "fr") // TODO -= make configureable
-        } else {
-            fatalError()
+        if reviewConfigs.speak {
+            if let media = card.answerAudioFile {
+                try await mediaPlayer.play(media: media)
+            } else if let answer = card.answer {
+                try await speak(answer, language: "fr") // TODO -= make configureable
+            } else {
+                fatalError()
+            }
         }
     }
     
