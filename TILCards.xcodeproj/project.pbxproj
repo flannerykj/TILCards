@@ -1,0 +1,626 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3A80E58F2DB4572700BE03A5 /* SwiftFSRS in Frameworks */ = {isa = PBXBuildFile; productRef = 3A80E58E2DB4572700BE03A5 /* SwiftFSRS */; };
+		951BBD342DA3F03F00E79ECD /* CSV in Frameworks */ = {isa = PBXBuildFile; productRef = 951BBD332DA3F03F00E79ECD /* CSV */; };
+		95F7E7D02E17FF96002CF112 /* SwiftCSV in Frameworks */ = {isa = PBXBuildFile; productRef = 95F7E7CF2E17FF96002CF112 /* SwiftCSV */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		951BBD162DA3EFD300E79ECD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 951BBCFA2DA3EFD200E79ECD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 951BBD012DA3EFD200E79ECD;
+			remoteInfo = TILCards;
+		};
+		951BBD202DA3EFD300E79ECD /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 951BBCFA2DA3EFD200E79ECD /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 951BBD012DA3EFD200E79ECD;
+			remoteInfo = TILCards;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		951BBD022DA3EFD200E79ECD /* TILCards.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TILCards.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		951BBD152DA3EFD300E79ECD /* TILCardsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TILCardsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		951BBD1F2DA3EFD300E79ECD /* TILCardsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TILCardsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		951BBD042DA3EFD200E79ECD /* TILCards */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TILCards;
+			sourceTree = "<group>";
+		};
+		951BBD182DA3EFD300E79ECD /* TILCardsTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TILCardsTests;
+			sourceTree = "<group>";
+		};
+		951BBD222DA3EFD300E79ECD /* TILCardsUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TILCardsUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		951BBCFF2DA3EFD200E79ECD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				95F7E7D02E17FF96002CF112 /* SwiftCSV in Frameworks */,
+				3A80E58F2DB4572700BE03A5 /* SwiftFSRS in Frameworks */,
+				951BBD342DA3F03F00E79ECD /* CSV in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD122DA3EFD300E79ECD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD1C2DA3EFD300E79ECD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		951BBCF92DA3EFD200E79ECD = {
+			isa = PBXGroup;
+			children = (
+				951BBD042DA3EFD200E79ECD /* TILCards */,
+				951BBD182DA3EFD300E79ECD /* TILCardsTests */,
+				951BBD222DA3EFD300E79ECD /* TILCardsUITests */,
+				951BBD032DA3EFD200E79ECD /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		951BBD032DA3EFD200E79ECD /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				951BBD022DA3EFD200E79ECD /* TILCards.app */,
+				951BBD152DA3EFD300E79ECD /* TILCardsTests.xctest */,
+				951BBD1F2DA3EFD300E79ECD /* TILCardsUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		951BBD012DA3EFD200E79ECD /* TILCards */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 951BBD292DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCards" */;
+			buildPhases = (
+				951BBCFE2DA3EFD200E79ECD /* Sources */,
+				951BBCFF2DA3EFD200E79ECD /* Frameworks */,
+				951BBD002DA3EFD200E79ECD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				951BBD042DA3EFD200E79ECD /* TILCards */,
+			);
+			name = TILCards;
+			packageProductDependencies = (
+				951BBD332DA3F03F00E79ECD /* CSV */,
+				3A80E58E2DB4572700BE03A5 /* SwiftFSRS */,
+				95F7E7CF2E17FF96002CF112 /* SwiftCSV */,
+			);
+			productName = TILCards;
+			productReference = 951BBD022DA3EFD200E79ECD /* TILCards.app */;
+			productType = "com.apple.product-type.application";
+		};
+		951BBD142DA3EFD300E79ECD /* TILCardsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 951BBD2C2DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCardsTests" */;
+			buildPhases = (
+				951BBD112DA3EFD300E79ECD /* Sources */,
+				951BBD122DA3EFD300E79ECD /* Frameworks */,
+				951BBD132DA3EFD300E79ECD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				951BBD172DA3EFD300E79ECD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				951BBD182DA3EFD300E79ECD /* TILCardsTests */,
+			);
+			name = TILCardsTests;
+			packageProductDependencies = (
+			);
+			productName = TILCardsTests;
+			productReference = 951BBD152DA3EFD300E79ECD /* TILCardsTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		951BBD1E2DA3EFD300E79ECD /* TILCardsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 951BBD2F2DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCardsUITests" */;
+			buildPhases = (
+				951BBD1B2DA3EFD300E79ECD /* Sources */,
+				951BBD1C2DA3EFD300E79ECD /* Frameworks */,
+				951BBD1D2DA3EFD300E79ECD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				951BBD212DA3EFD300E79ECD /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				951BBD222DA3EFD300E79ECD /* TILCardsUITests */,
+			);
+			name = TILCardsUITests;
+			packageProductDependencies = (
+			);
+			productName = TILCardsUITests;
+			productReference = 951BBD1F2DA3EFD300E79ECD /* TILCardsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		951BBCFA2DA3EFD200E79ECD /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1610;
+				LastUpgradeCheck = 1610;
+				TargetAttributes = {
+					951BBD012DA3EFD200E79ECD = {
+						CreatedOnToolsVersion = 16.1;
+					};
+					951BBD142DA3EFD300E79ECD = {
+						CreatedOnToolsVersion = 16.1;
+						TestTargetID = 951BBD012DA3EFD200E79ECD;
+					};
+					951BBD1E2DA3EFD300E79ECD = {
+						CreatedOnToolsVersion = 16.1;
+						TestTargetID = 951BBD012DA3EFD200E79ECD;
+					};
+				};
+			};
+			buildConfigurationList = 951BBCFD2DA3EFD200E79ECD /* Build configuration list for PBXProject "TILCards" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 951BBCF92DA3EFD200E79ECD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				951BBD322DA3F03F00E79ECD /* XCRemoteSwiftPackageReference "CSV" */,
+				3A80E58D2DB4572700BE03A5 /* XCRemoteSwiftPackageReference "swift-fsrs" */,
+				95F7E7CE2E17FF96002CF112 /* XCRemoteSwiftPackageReference "SwiftCSV" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 951BBD032DA3EFD200E79ECD /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				951BBD012DA3EFD200E79ECD /* TILCards */,
+				951BBD142DA3EFD300E79ECD /* TILCardsTests */,
+				951BBD1E2DA3EFD300E79ECD /* TILCardsUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		951BBD002DA3EFD200E79ECD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD132DA3EFD300E79ECD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD1D2DA3EFD300E79ECD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		951BBCFE2DA3EFD200E79ECD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD112DA3EFD300E79ECD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		951BBD1B2DA3EFD300E79ECD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		951BBD172DA3EFD300E79ECD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 951BBD012DA3EFD200E79ECD /* TILCards */;
+			targetProxy = 951BBD162DA3EFD300E79ECD /* PBXContainerItemProxy */;
+		};
+		951BBD212DA3EFD300E79ECD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 951BBD012DA3EFD200E79ECD /* TILCards */;
+			targetProxy = 951BBD202DA3EFD300E79ECD /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		951BBD272DA3EFD300E79ECD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.1;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		951BBD282DA3EFD300E79ECD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.1;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		951BBD2A2DA3EFD300E79ECD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TILCards/TILCards.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"TILCards/Preview Content\"";
+				DEVELOPMENT_TEAM = 39GKF6K8N3;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCards;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		951BBD2B2DA3EFD300E79ECD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = TILCards/TILCards.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"TILCards/Preview Content\"";
+				DEVELOPMENT_TEAM = 39GKF6K8N3;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCards;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		951BBD2D2DA3EFD300E79ECD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RHP9FR3H7F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCardsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TILCards.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TILCards";
+			};
+			name = Debug;
+		};
+		951BBD2E2DA3EFD300E79ECD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RHP9FR3H7F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCardsTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TILCards.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TILCards";
+			};
+			name = Release;
+		};
+		951BBD302DA3EFD300E79ECD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RHP9FR3H7F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCardsUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = TILCards;
+			};
+			name = Debug;
+		};
+		951BBD312DA3EFD300E79ECD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RHP9FR3H7F;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCardsUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = TILCards;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		951BBCFD2DA3EFD200E79ECD /* Build configuration list for PBXProject "TILCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				951BBD272DA3EFD300E79ECD /* Debug */,
+				951BBD282DA3EFD300E79ECD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		951BBD292DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCards" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				951BBD2A2DA3EFD300E79ECD /* Debug */,
+				951BBD2B2DA3EFD300E79ECD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		951BBD2C2DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCardsTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				951BBD2D2DA3EFD300E79ECD /* Debug */,
+				951BBD2E2DA3EFD300E79ECD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		951BBD2F2DA3EFD300E79ECD /* Build configuration list for PBXNativeTarget "TILCardsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				951BBD302DA3EFD300E79ECD /* Debug */,
+				951BBD312DA3EFD300E79ECD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		3A80E58D2DB4572700BE03A5 /* XCRemoteSwiftPackageReference "swift-fsrs" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/4rays/swift-fsrs";
+			requirement = {
+				branch = main;
+				kind = branch;
+			};
+		};
+		951BBD322DA3F03F00E79ECD /* XCRemoteSwiftPackageReference "CSV" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/yaslab/CSV.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.2;
+			};
+		};
+		95F7E7CE2E17FF96002CF112 /* XCRemoteSwiftPackageReference "SwiftCSV" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/swiftcsv/SwiftCSV";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.10.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		3A80E58E2DB4572700BE03A5 /* SwiftFSRS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 3A80E58D2DB4572700BE03A5 /* XCRemoteSwiftPackageReference "swift-fsrs" */;
+			productName = SwiftFSRS;
+		};
+		951BBD332DA3F03F00E79ECD /* CSV */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 951BBD322DA3F03F00E79ECD /* XCRemoteSwiftPackageReference "CSV" */;
+			productName = CSV;
+		};
+		95F7E7CF2E17FF96002CF112 /* SwiftCSV */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 95F7E7CE2E17FF96002CF112 /* XCRemoteSwiftPackageReference "SwiftCSV" */;
+			productName = SwiftCSV;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 951BBCFA2DA3EFD200E79ECD /* Project object */;
+}
