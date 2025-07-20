@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -17,7 +18,7 @@ class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
     }
     
     func play(media: URL) async throws {
-        Logger.shared.debug()
+        Logger.debug()
         if let continuation {
             continuation.resume(throwing: MediaPlayerError.cancelled)
             self.continuation = nil

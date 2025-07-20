@@ -1,11 +1,10 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
 import Foundation
-
-
 
 class Timer: NSObject {
     var remainingSeconds: Int = 0

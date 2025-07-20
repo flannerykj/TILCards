@@ -1,12 +1,13 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
 import Foundation
 import SwiftUI
 
-struct ReviewDeckBottomBar: View {
+struct ReviewDeckBottomBar: View, ErrorPresenting {
     let state: ReviewState.CardState
     let model: ReviewDeckViewModel
     
@@ -29,10 +30,8 @@ struct ReviewDeckBottomBar: View {
                 HStack(spacing: 8) {
                     ForEach(FSRSRating.allCases, id: \.rawValue) { score in
                         CustomButton(label: score.label,  color: score.color) {
-                            do {
+                            presentingErrors {
                                 try model.score(score)
-                            } catch {
-                                globalAlertManager.error("Failed to save card score: \(error.localizedDescription)")
                             }
                         }
                     }
@@ -40,7 +39,6 @@ struct ReviewDeckBottomBar: View {
                 }
                 .frame(maxWidth: .infinity)
                 .background(Material.bar)
-                .padding(.bottom, 20) // Add padding to stay above safe area
             }
         }
     }

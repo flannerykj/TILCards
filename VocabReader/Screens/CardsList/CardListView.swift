@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -7,17 +8,29 @@ import Foundation
 import SwiftUI
 
 
-struct CardListView: View {
+struct CardListView: View, ErrorPresenting {
     @Bindable var deck: LocalDeck
     @Environment(\.modelContext) var modelContext
     @Environment(NavigationManager.self) var navigationManager
     @Environment(GlobalAlertManager.self) var globalAlertManager
 
     @State var stagedForDeletion: IndexSet?
-
+    @State var showDetailForCard: Flashcard?
+    
+    @State var searchQuery: String = ""
+    
+    var filteredCards: [Flashcard] {
+        if searchQuery.isEmpty {
+            return deck.cards
+        }
+        return deck.cards.filter {
+            $0.frontText.lowercased().contains(searchQuery.lowercased()) ||
+            $0.backText.lowercased().contains(searchQuery.lowercased())
+        }
+    }
     var body: some View {
         List {
-            ForEach(deck.cards, id: \.id) { card in
+            ForEach(filteredCards, id: \.id) { card in
                 Section {
                     VStack(alignment: .leading) {
                         Text(card.frontText)
@@ -25,17 +38,22 @@ struct CardListView: View {
                         Text(card.backText)
                     }
                     .onTapGesture {
-                        navigationManager.navigate(to: .editableCardDetail(card, card.deck!))
+                        showDetailForCard = card
                     }
                 }
             }
             .onDelete(perform: confirmDeleteCards)
         }
         .listSectionSpacing(16)
-        .alert("Delete card?", isPresented: .init(get: { stagedForDeletion != nil}, set: { if !$0 { stagedForDeletion = nil } })) {
+        .alert("Delete card?", isPresented: $stagedForDeletion.notNil()) {
             Button("Delete", role: .destructive) {
                 guard let stagedForDeletion else { fatalError() }
                 deleteCards(offsets: stagedForDeletion)
+            }
+        }
+        .sheet(isPresented: $showDetailForCard.notNil()) {
+            NavigationStack {
+                CardDetailView(deck: deck, card: showDetailForCard!)
             }
         }
     }
@@ -45,22 +63,19 @@ struct CardListView: View {
     }
     
     private func deleteCards(offsets: IndexSet) {
-        
         withAnimation {
             for index in offsets {
-                do {
-                    let card = deck.cards[index]
+                presentingErrors {
+                    let card = filteredCards[index]
                     if let mediaURL = card.backAudioFileURL {
                         try FileManager.default.removeItem(at: mediaURL)
                     }
                     if let mediaURL = card.frontAudioFileURL {
                         try FileManager.default.removeItem(at: mediaURL)
                     }
-                    deck.cards.remove(at: index)
+                    deck.cards.removeAll(where: { $0.id == card.id })
                     modelContext.delete(card)
                     try modelContext.save()
-                } catch {
-                    globalAlertManager.error("\(error.localizedDescription)")
                 }
             }
         }

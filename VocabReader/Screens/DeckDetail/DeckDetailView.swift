@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -8,31 +9,29 @@ import SwiftUI
 import AVFoundation
 import Speech
 
-struct DeckDetailView: View {
+struct DeckDetailView: View, ErrorPresenting {
     
     @Bindable var deck: LocalDeck
     
     @Environment(NavigationManager.self) private var navigationManager
-    @Environment(GlobalAlertManager.self) private var globalAlertManager
+    @Environment(GlobalAlertManager.self) var globalAlertManager
     @Environment(\.modelContext) private var modelContext
     @State var player: AVPlayer?
     
     // Editing properties
-    @State private var showRenamePrompt = false
+    @State private var showEditingModal = false
+    @State private var showAddCardModal = false
     @State private var showDeleteConfirm = false
-    @State private var newDeckName: String = ""
     @State private var isUpdating: Bool = false
     
     var body: some View {
-        VStack {
-
+        VStack(spacing: 0) {
             List {
                 if let lastSynced = deck.syncInfo?.lastSyncedAt {
                     Text("Last synced at: \(lastSynced.formatted())")
                         .font(.footnote)
                         .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
-
                 }
                 Section {
                     NavigationLinkButton(label: "Cards (\(deck.cards.count))") {
@@ -48,10 +47,12 @@ struct DeckDetailView: View {
                     DeckConfigurationsView(deck: deck)
                 }
             }
-            // Review Button.
+            
             HStack {
                 Button(action: {
-                    navigationManager.navigate(to: .reviewDeck(deck))
+                    Logger.debug()
+                    let cards = (deck.reviewConfigs ?? .defaults).buildReviewQueue(from: deck.cards)
+                    navigationManager.navigate(to: .reviewCards(cards, deck.reviewConfigs ?? .defaults))
                 }) {
                     Text("Start Review")
                         .font(.headline)
@@ -61,69 +62,71 @@ struct DeckDetailView: View {
                         .background(Color.blue)
                         .cornerRadius(10)
                 }
-                .padding()
             }
             .frame(maxWidth: .infinity)
+            .padding([.leading, .trailing, .top])
             .background(Material.bar)
-            .ignoresSafeArea(.all, edges: .bottom)
         }
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
-                    if !deck.isSyncedDeck {
-                        HStack {
-                            Image(systemName: "plus")
-                            Button("Add card", action: addCard)
+                    Button(action: editDeck) {
+                        Label("Edit deck", systemImage: "square.and.pencil")
+                    }
+                    
+                    if let syncInfo = deck.syncInfo, let url = URL(string: syncInfo.syncURLString) {
+                        Button(action: updateSyncedDeck) {
+                            Label("Refresh", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
+                        }
+                        Button(action: {
+                            UIApplication.shared.open(url)
+                        }) {
+                            Label("Open Source", systemImage: "link")
+                        }
+                    } else {
+                        Button(action: addCard) {
+                            Label("Add card", systemImage: "plus")
                         }
                     }
-                    Button("Rename deck", action: renameDeck)
-                    if deck.isSyncedDeck {
-                        Button("Refresh", action: updateSyncedDeck)
+                    Button(role: .destructive, action: deleteDeck) {
+                        Label("Delete", systemImage: "trash")
                     }
-                    Button("Delete", role: .destructive, action: deleteDeck)
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }
             }
         }
-        .alert("Rename Deck", isPresented: $showRenamePrompt, actions: {
-            TextField("Deck Name", text: $newDeckName)
-            Button("Save", action: {
-                deck.name = newDeckName
-            })
-            Button("Cancel", role: .cancel) { }
-        })
-
+        .sheet(isPresented: $showEditingModal) {
+            EditDeckScreen(deck: deck)
+        }
         .alert("Delete Deck?", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
                 modelContext.delete(deck)
-                do {
+                presentingErrors {
                     try modelContext.save()
                     navigationManager.pop()
-                } catch {
-                    globalAlertManager.error(error.localizedDescription)
                 }
                 showDeleteConfirm = false
             }
-            Button("Cancel", role: .cancel) { }
+            Button("Cancel", role: .cancel) {}
         }
         .navigationTitle(deck.name)
     }
-
-    func renameDeck() {
-        newDeckName = deck.name
-        showRenamePrompt = true
+    
+    func editDeck() {
+        showEditingModal = true
     }
-
+    
     func deleteDeck() {
         showDeleteConfirm = true
     }
     
     func addCard() {
         let newCard = Flashcard(frontFace: .init(token: ""),
-                            backFace: .init(token: ""),
-                            deck: deck,
-                            fsrsInfo: .init())
+                                backFace: .init(token: ""),
+                                deck: deck,
+                                reviews: [],
+        tags: [])
         
         navigationManager.navigate(to: .editableCardDetail(newCard, deck))
     }
@@ -139,10 +142,8 @@ struct DeckDetailView: View {
                 }
                 
                 var existingByUUID = Dictionary(uniqueKeysWithValues: deck.cards.map { ($0.uuid, $0) })
-                let (newCards, _) =  try await CardBuilder.buildCards(for: deck,
-                                                                      selectedURL: url,
-                                                                      deckDataSource: .googleSheetsCSV,
-                                                                      selectedTemplate: template)
+                let content = try await syncInfo.fetchContent()
+                let newCards = try await template.buildCards(from: content, for: deck)
                 for newCard in newCards {
                     if let existing = existingByUUID[newCard.uuid] {
                         existing.copyContentsOf(newCard)

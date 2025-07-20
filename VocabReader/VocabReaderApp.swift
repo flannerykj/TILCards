@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -14,17 +15,16 @@ struct VocabReaderApp: App {
             LocalDeck.self,
             DeckSyncInfo.self,
             Flashcard.self,
-            Cardface.self,
             DeckReviewConfiguration.self,
-            FlashcardReviewLog.self,
             DeckSyncInfo.self
             
         ])
         
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
+        var modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let c = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            c.mainContext.autosaveEnabled = false
+            return c
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }

@@ -1,6 +1,4 @@
-//
-//  File.swift
-//  VocabApp
+
 //
 //  Created by Flannery Jefferson on 1/27/25.
 //

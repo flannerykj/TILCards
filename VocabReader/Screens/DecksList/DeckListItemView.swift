@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -17,6 +18,25 @@ struct DeckListItemView: View {
     var body: some View {
         VStack(alignment: .leading) {
             Text("\(deck.name)")
+                .font(.headline)
+            
+            HStack {
+                Text(subheading)
+                    .font(.footnote)
+            }
+        }
+    }
+}
+struct FolderListItemView: View {
+    let folder: DeckFolder
+    
+    var subheading: String {
+        return "\((folder.decks ?? []).count) decks"
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading) {
+            Text("\(folder.name)")
                 .font(.headline)
             
             HStack {

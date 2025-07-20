@@ -2,7 +2,6 @@
 
 import Foundation
 import SwiftUI
-import CSV
 import SwiftData
 
 enum CreateDeckState: Equatable {
@@ -11,7 +10,7 @@ enum CreateDeckState: Equatable {
     case error(String)
     case completed
 }
-struct ImportDeckView: View {
+struct ImportDeckView: View, ErrorPresenting {
     let deckDataSource: DeckImportSource
     
     @Environment(\.modelContext) private var modelContext
@@ -22,6 +21,7 @@ struct ImportDeckView: View {
     
     @State var showDocumentPicker: Bool = false
     @State var selectedURL: URL?
+    @State var selectedMediaLibURL: URL?
     @State var deckName: String = "New deck"
     @State var selectedTemplate: CSVToCardTemplate = .TIL
     @Environment(\.dismiss) var dismiss
@@ -54,7 +54,6 @@ struct ImportDeckView: View {
                         Text(selectedURL.relativePath)
                     }
                     
-                    
                     if deckDataSource != .empty {
                         Picker("Template", selection: $selectedTemplate) {
                             ForEach(CSVToCardTemplate.allCases) { template in
@@ -72,7 +71,6 @@ struct ImportDeckView: View {
                         isPresented = false
                     }
                 }
-                
                 ToolbarItem(placement: .confirmationAction) {
                     Button(action: save, label: {
                         Text("Save")
@@ -82,23 +80,30 @@ struct ImportDeckView: View {
             }
         }
         .navigationTitle(deckDataSource.title)
-        .sheet(isPresented: $showDocumentPicker, content: {
-            DocumentPicker(didPickDocumentsAt: didPickDocumentsAt)
-                .ignoresSafeArea(
-                    .container,
-                    edges: .all
-                )
-        })
         .interactiveDismissDisabled()
+        .fileImporter(
+            isPresented: $showDocumentPicker,
+            allowedContentTypes: [.folder],
+            allowsMultipleSelection: false
+        ) { result in
+            switch result {
+            case .success(let urls):
+                guard let url = urls.first else { return }
+                if url.startAccessingSecurityScopedResource() {
+                    selectedURL = url
+                    // Optionally persist URL here
+                } else {
+                    print("Could not access folder")
+                }
+            case .failure(let error):
+                print("Import failed: \(error.localizedDescription)")
+            }
+        }
     }
     
     
     func pickFiles() {
         showDocumentPicker = true
-    }
-
-    func didPickDocumentsAt(_ urls: [URL]) {
-        selectedURL = urls.first
     }
     
     func save() {
@@ -124,99 +129,30 @@ struct ImportDeckView: View {
             globalAlertManager.error("Provide a name for the deck")
             return
         }
-        
-        var deckSyncInfo: DeckSyncInfo?
-            switch deckDataSource {
-            case .localCSV, .empty:
-                deckSyncInfo = nil
-            case .googleSheetsCSV:
-                guard let selectedURL else {
-                    throw ErrorMessage("URL must be selected")
-                }
-                deckSyncInfo = .init(syncURLString: selectedURL.absoluteString, template: selectedTemplate)
-            }
-
-        
-        let deck = LocalDeck(name: deckName, syncInfo: deckSyncInfo)
+        let syncInfo = try deckDataSource.makeDeckSyncInfo(for: selectedURL,
+                                                       template: selectedTemplate)
+        let deck = LocalDeck(name: deckName, syncInfo: syncInfo)
+      
         do {
-            let (cards, mediaFileNames) = try await CardBuilder.buildCards(for: deck,
-                                               selectedURL: selectedURL,
-                                               deckDataSource: deckDataSource,
-                                                                           selectedTemplate: selectedTemplate)
-            
-            deck.cards = cards
-            
-            modelContext.insert(deck)
-            try modelContext.save()
             try FileManager.default.createDirectory(at: deck.mediaLibURL,
                                                     withIntermediateDirectories: true)
-
-            
-            if let selectedURL, deckDataSource == .localCSV { // TODO - make configureable via template
-                for mediaFileName in mediaFileNames {
-                    let url = selectedURL
-                        .deletingLastPathComponent()
-                        .appendingPathComponent("media")
-                        .appendingPathComponent(mediaFileName)
-                    
-                    guard FileManager.default.fileExists(atPath: url.relativePath) else {
-                        Logger.shared.error("couldn't find referenced media \(mediaFileName)")
-                        continue
-                    }
-                    let destination = deck.mediaLibURL.appendingPathComponent(mediaFileName)
-                    print("destination: \(destination)")
-                    try FileManager.default.copyItem(at: url, to: destination)
-                }
+                
+            guard let cardData = try await deckDataSource.getContent(from: selectedURL) else {
+                fatalError()
             }
+            deck.cards = try await selectedTemplate.buildCards(from: cardData, for: deck)
+            let mediaLibURL = deck.mediaLibURL
+            modelContext.insert(deck)
+            try modelContext.save()
         } catch {
-            Logger.shared.error(error.localizedDescription)
-            globalAlertManager.error("Unable to create deck: \(error.localizedDescription)")
+            Logger.error(error.localizedDescription)
             do {
                 try FileManager.default.removeItem(at: deck.mediaLibURL)
-            } catch {}
-        }
-    }
-    
-    struct DocumentPicker: UIViewControllerRepresentable {
-        
-        init(didPickDocumentsAt: @escaping ([URL]) -> Void) {
-            self.delegate = Delegate(didPickDocumentsAt: didPickDocumentsAt)
-        }
-        // MARK: - UIViewControllerRepresentable
-        
-
-        func makeUIViewController(context: Context) -> some UIViewController {
-    
-            let vc = UIDocumentPickerViewController(forOpeningContentTypes: [.commaSeparatedText, .directory])
-   
-            vc.delegate = delegate
-            return vc
-        }
-        
-        func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context) {
-            
-        }
-        
-        
-        class Delegate: NSObject, UIDocumentPickerDelegate {
-            let didPickDocumentsAt: ([URL]) -> Void
-            
-            init(didPickDocumentsAt: @escaping ([URL]) -> Void) {
-                self.didPickDocumentsAt = didPickDocumentsAt
-            }
-            
-            // MARK: UIDocumentPickerDelegate
-            
-            func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-                didPickDocumentsAt(urls)
+            } catch {
+                throw error
             }
         }
-        
-        private let delegate: Delegate
-
     }
-    
-
 }
 
 func getValidFilesAt(_ url: URL) throws -> [URL] {

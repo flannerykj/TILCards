@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -15,22 +16,21 @@ enum LogLevel: String {
 }
 
 final class Logger {
-    static let shared = Logger()
-    
-    private let dateFormatter: DateFormatter
-    
-    private init() {
-        dateFormatter = DateFormatter()
+    private static var dateFormatter: DateFormatter = {
+        let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS"
-    }
+        return dateFormatter
+    }()
+    
 
-    func log(_ message: String, level: LogLevel = .info, subsystem: String? = nil) {
+
+    static func log(_ message: String, level: LogLevel = .info, subsystem: String? = nil) {
         let timestamp = dateFormatter.string(from: Date())
         let prefix = subsystem != nil ? "[\(subsystem!)] " : ""
         print(">> \(timestamp) \(level.rawValue): \(prefix)\(message)")
     }
 
-    func debug(_ message: String = "", file: String = #file, function: String = #function, truncate: Bool = false, shouldLog: Bool = true) {
+    static func debug(_ message: String = "", file: String = #file, function: String = #function, truncate: Bool = false, shouldLog: Bool = true) {
         if shouldLog {
             let file = file.split(separator: "/").last!.replacingOccurrences(of: ".swift", with: "")
             let function = function.split(separator: "(").first!
@@ -47,15 +47,15 @@ final class Logger {
         }
     }
 
-    func info(_ message: String, subsystem: String? = nil) {
+    static func info(_ message: String, subsystem: String? = nil) {
         log(message, level: .info, subsystem: subsystem)
     }
 
-    func warning(_ message: String, subsystem: String? = nil) {
+    static func warning(_ message: String, subsystem: String? = nil) {
         log(message, level: .warning, subsystem: subsystem)
     }
 
-    func error(_ message: String, subsystem: String? = nil) {
+    static func error(_ message: String, subsystem: String? = nil) {
         log(message, level: .error, subsystem: subsystem)
     }
 }

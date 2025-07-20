@@ -1,18 +1,20 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
 import Foundation
 import SwiftUI
 import AVFoundation
+import SwiftData
 
-public struct ReviewCard {
+public struct ReviewCard: Equatable, Hashable {
     let hint: String?
     let answer: String?
     let hintAudioFile: URL?
     let answerAudioFile: URL?
-    let source: Flashcard
+    let uuid: String
 }
 
 public enum ReviewState {
@@ -30,7 +32,7 @@ public enum ReviewState {
 
 @Observable
 class ReviewDeckViewModel: NSObject {
-
+    private let modelContext: ModelContext
     public let reviewConfigs: DeckReviewConfiguration
     
     public var hint: String?
@@ -38,11 +40,6 @@ class ReviewDeckViewModel: NSObject {
     public var answerText: String?
     
     public var currentState: ReviewState = .initial
-    
-    public var currentCard: Flashcard? {
-        currentReviewCard?.source
-    }
-    
     
     public func start() async throws {
         try session.setCategory(.playback)
@@ -53,7 +50,7 @@ class ReviewDeckViewModel: NSObject {
         }
         
         currentState = .finished
-        try session.setActive(false)
+        try cleanup()
     }
     
     
@@ -79,7 +76,6 @@ class ReviewDeckViewModel: NSObject {
         flipContinuation = nil
     }
 
-    
     public func score(_ score: FSRSRating) throws {
         guard let scoreContinuation else {
             fatalError()
@@ -87,19 +83,17 @@ class ReviewDeckViewModel: NSObject {
         scoreContinuation.resume(returning: score)
     }
     
-    
     public func finish() {
         pause()
     }
     
-    
-    public init(deck: LocalDeck,
+    public init(cardQueue: [ReviewCard],
                 reviewConfigs: DeckReviewConfiguration,
-                deckDataManager: DeckDataManager) {
-        self.deck = deck
-        self.cardQueue = reviewConfigs.buildReviewQueue(from: deck)
+                modelContext: ModelContext) {
+        Logger.debug()
+        self.modelContext = modelContext
+        self.cardQueue = cardQueue
         self.reviewConfigs = reviewConfigs
-        self.deckDataManager = deckDataManager
     }
     
     
@@ -111,7 +105,6 @@ class ReviewDeckViewModel: NSObject {
     
     private var currentPlayer: AVPlayer?
     private var cardQueue: [ReviewCard]
-    private let deck: LocalDeck
     
     // Managers of pauseable, async work
     private let utterer: SpeechUtterer = .init()
@@ -121,12 +114,10 @@ class ReviewDeckViewModel: NSObject {
     private var scoreContinuation: CheckedContinuation<FSRSRating, Never>?
     
     private var currentReviewCard: ReviewCard?
-    private let deckDataManager: DeckDataManager
     private let responseWaitTime: Int = 1
     private let session = AVAudioSession.sharedInstance()
     
     private func practiceCard(_ card: ReviewCard) async throws {
-
         currentState = .inProgress(at: .hint)
         try await hintCard(card)
         
@@ -143,7 +134,7 @@ class ReviewDeckViewModel: NSObject {
         currentState = .inProgress(at: .awaitScore)
         if reviewConfigs.playMode.contains(PlayMode.manualScore) {
             let score = try await awaitScore()
-            try deckDataManager.scoreCard(card.source, score: score)
+            try saveScore(score, for: card.uuid)
         }
     }
     
@@ -200,7 +191,26 @@ class ReviewDeckViewModel: NSObject {
         return score
     }
     
-    private func cleanup() throws {
+    private func saveScore(_ score: FSRSRating, for cardUUID: String) throws {
+        
+        let descriptor = FetchDescriptor<Flashcard>(
+            predicate: #Predicate { $0.content.uuid == cardUUID }
+        )
+        
+        guard let card = try modelContext.fetch(descriptor).first else {
+            fatalError()
+        }
+        let cardReview = FSRSScheduler.shortTerm.implementation
+            .schedule(card: card.fsrsInfo,
+                      algorithm: FSRSAlgorithm.v5,
+                      reviewRating: score,
+                      reviewTime: Date())
+        let newCardReviews = (card.reviews ?? []) + [cardReview]
+        card.reviews = newCardReviews
+        try modelContext.save()
+    }
+    
+    func cleanup() throws {
         try session.setActive(false)
     }
 }

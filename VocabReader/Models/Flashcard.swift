@@ -1,40 +1,91 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
 import Foundation
 import SwiftData
 
-@Model
-public final class Flashcard: Identifiable, @unchecked Sendable {
-    var uuid: String = UUID().uuidString
+public struct FlashcardTag: Codable {
+    let name: String
+}
+
+public struct CardContent: Codable, Hashable, Sendable {
+    let uuid: String
+    var frontFace: Cardface
+    var backFace: Cardface
     
-    @Relationship
-    var parentDeck: LocalDeck?
-    
-    var frontFace: Cardface?
-    var backFace: Cardface?
-    
-    var isIgnored: Bool = false
-        
-    var fsrsInfo: FSRSCard = FSRSCard()
-    
-    @Relationship
-    var deck: LocalDeck?
-    
-    
-    init(uuid: String? = nil,
-         frontFace: Cardface, backFace: Cardface, deck: LocalDeck?, fsrsInfo: FSRSCard) {
-        self.uuid = uuid ?? UUID().uuidString
+    init(uuid: String, frontFace: Cardface, backFace: Cardface) {
+        self.uuid = uuid
         self.frontFace = frontFace
         self.backFace = backFace
+    }
+}
+
+@Model
+public final class Flashcard: Identifiable {
+    var uuid: String {
+        content.uuid
+    }
+    
+    var frontFace: Cardface {
+        get {
+            content.frontFace
+        }
+        set {
+            content.frontFace = newValue
+        }
+    }
+    
+    var backFace: Cardface {
+        get {
+            content.backFace
+        }
+        set {
+            content.backFace = newValue
+        }
+    }
+    
+    var content: CardContent = CardContent(uuid: .init(),
+                                           frontFace: .init(token: ""),
+                                           backFace: .init(token: ""))
+    var isIgnored: Bool = false
+        
+    @Relationship
+    var deck: LocalDeck?
+
+    var reviews: [FSRSCardReview]?
+
+    var tags: [FlashcardTag]?
+    
+    
+    // MARK: - Init
+    
+    init(uuid: String? = nil,
+         frontFace: Cardface,
+         backFace: Cardface,
+         deck: LocalDeck?,
+         reviews: [FSRSCardReview],
+         tags: [FlashcardTag]?) {
+        self.content = CardContent(uuid: uuid ?? .init(), frontFace: frontFace, backFace: backFace)
         self.deck = deck
         self.isIgnored = false
-        self.fsrsInfo = fsrsInfo
+        self.reviews = reviews
+        self.tags = tags
+    }
+    
+    @ObservationIgnored
+    var fsrsInfo: FSRSCard {
+        reviews?.last?.postReviewCard ?? .init()
+    }
+    
+    var lastRating: FSRSRating? {
+        reviews?.last?.reviewLog.rating
     }
     
     // MARK: Helpers
+
     
     func isMatchFor(_ searchText: String) -> Bool {
         let searchText = searchText.lowercased()
@@ -47,7 +98,7 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
 
     
     var backAudioFileURL: URL? {
-        guard let audioFilename = backFace?.audioFilename, !audioFilename.isEmpty else {
+        guard let audioFilename = content.backFace.audioFilename, !audioFilename.isEmpty else {
             return nil
         }
         guard let deck else {
@@ -57,7 +108,7 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
     }
     
     var frontAudioFileURL: URL? {
-        guard let audioFilename = frontFace?.audioFilename, !audioFilename.isEmpty else {
+        guard let audioFilename = content.frontFace.audioFilename, !audioFilename.isEmpty else {
             return nil
         }
         guard let deck else {
@@ -67,21 +118,15 @@ public final class Flashcard: Identifiable, @unchecked Sendable {
     }
 
     var frontText: String {
-        frontFace?.token ?? ""
+        content.frontFace.token ?? ""
     }
     
     var backText: String {
-        backFace?.token ?? ""
+        content.backFace.token ?? ""
     }
     
     func copyContentsOf(_ otherCard: Flashcard) {
-        self.frontFace?.token = otherCard.frontFace?.token ?? ""
-        self.frontFace?.audioFilename = otherCard.frontFace?.audioFilename ?? ""
-        self.frontFace?.context = otherCard.frontFace?.context ?? [:]
-
-        self.backFace?.token = otherCard.backFace?.token ?? ""
-        self.backFace?.audioFilename = otherCard.backFace?.audioFilename ?? ""
-        self.backFace?.context = otherCard.backFace?.context ?? [:]
-
+        self.content = otherCard.content
     }
+    
 }

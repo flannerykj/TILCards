@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -61,6 +62,7 @@ enum ReviewAlogorithm: String, Hashable, CaseIterable {
     static let `default`: ReviewAlogorithm = .fsrs
     
     func sort(_ cards: [Flashcard]) -> [Flashcard] {
+        Logger.debug()
         switch self {
         case .shuffled:
             return cards.shuffled()

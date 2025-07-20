@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -8,7 +9,7 @@ import SwiftData
 
 
 @Model
-public final class LocalDeck{
+public final class LocalDeck {
     var uuid: UUID
     var name: String = "Unnamed"
     var createdAt: Date = Date.now
@@ -19,6 +20,8 @@ public final class LocalDeck{
     @Relationship
     var _cards: [Flashcard]?
     
+    @Relationship
+    var folder: DeckFolder?
 
     var reviewConfigs: DeckReviewConfiguration?
 

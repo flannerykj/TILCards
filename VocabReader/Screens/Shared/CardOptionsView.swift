@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -8,8 +9,8 @@ import SwiftUI
 
 struct CardOptionsMenu: View {
 
-    @Environment(DeckDataManager.self) var deckDataManager: DeckDataManager
     @Environment(GlobalAlertManager.self) var alertManager
+    @Environment(\.modelContext) private var modelContext
 
     let card: Flashcard
     
@@ -19,7 +20,8 @@ struct CardOptionsMenu: View {
 
             Button(action: {
                 do {
-                    try deckDataManager.toggleCardIgnored(card)
+                    card.isIgnored = !card.isIgnored
+                    try modelContext.save()
                 } catch {
                     alertManager.error(error.localizedDescription)
                 }

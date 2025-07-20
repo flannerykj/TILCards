@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -37,14 +38,12 @@ class SpeechUtterer: NSObject, AVSpeechSynthesizerDelegate {
         guard utterance == currentUtterance else { return }
         continuation?.resume(returning: ())
         continuation = nil
-        Logger.shared.debug()
     }
     
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         guard utterance == currentUtterance else { return }
         continuation?.resume(throwing: SpeechUttererError.cancelled)
         continuation = nil
-        Logger.shared.debug()
 
     }
     

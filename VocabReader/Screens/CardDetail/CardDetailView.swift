@@ -1,5 +1,6 @@
+
 //
-//  Copyright © Uber Technologies, Inc. All rights reserved.
+//  Created by Flannery Jefferson on 2/2/25.
 //
 
 
@@ -7,88 +8,90 @@ import Foundation
 import SwiftUI
 import SwiftData
 
-struct CardDetailView: View {
-    let deck: LocalDeck
+struct CardDetailView: View, ErrorPresenting {
+    @Bindable var deck: LocalDeck
     @Bindable var card: Flashcard
+    
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-
-    // Local scratch copies of form input for editing
-    @State private var frontToken: String = ""
-    @State private var backToken: String = ""
-    @State private var frontLang: String = ""
-    @State private var backLang: String = ""
-
-    @State private var isDirty: Bool = false
-
+    @Environment(GlobalAlertManager.self) var globalAlertManager: GlobalAlertManager
+    
+    var frontFaceTokenBinding: Binding<String> {
+        .init(get: { card.frontFace.token  ?? ""}, set: { card.frontFace.token = $0 })
+    }
+    
+    var backFaceTokenBinding: Binding<String> {
+        .init(get: { card.backFace.token ?? ""}, set: { card.backFace.token = $0 })
+    }
+    
+    @State var showDiscardChangesAlert: Bool = false
+    
+    var isDirty: Bool {
+        modelContext.changedModelsArray.contains(where: { $0.id == card.id })
+    }
+    
     var body: some View {
         Form {
             Section(header: Text("Front Face")) {
-                TextField("Token", text: $frontToken.onChange { isDirty = true })
-                TextField("Language", text: $frontLang.onChange { isDirty = true })
+                TextField("Text", text: frontFaceTokenBinding)
+                    .frame(height: 200)
             }
 
             Section(header: Text("Back Face")) {
-                TextField("Token", text: $backToken.onChange { isDirty = true })
-                TextField("Language", text: $backLang.onChange { isDirty = true })
+                TextField("Text", text: backFaceTokenBinding)
+                    .frame(height: 200)
             }
-
-            if isDirty {
-                Section {
-                    Button(card.isPersisted ? "Save Changes" : "Save") {
-                        saveChanges()
+            
+            
+//            TagInputView(selectedTags: .init(get: {
+//                print("get tags: \(card.tags ?? [])")
+//                return card.tags ?? []
+//            }, set: {
+//                print("set tags: \($0)")
+//                card.tags = $0
+//            }))
+        }
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Cancel", role: .destructive) {
+                    if isDirty {
+                        showDiscardChangesAlert = true
+                    } else {
                         dismiss()
                     }
-                    .disabled(!isDirty)
                 }
+            }
+            
+            ToolbarItem(placement: .confirmationAction) {
+                Button(action: saveChanges, label: {
+                    Text("Save")
+                })
+                .disabled(!isDirty)
             }
         }
         .navigationTitle(card.isPersisted ? "Edit Card" : "New Card")
-        .onAppear(perform: loadInitialValues)
-    }
-
-    private func loadInitialValues() {
-        frontToken = card.frontFace?.token ?? ""
-        frontLang = card.frontFace?.language ?? ""
-        backToken = card.backFace?.token ?? ""
-        backLang = card.backFace?.language ?? ""
+        .onDisappear() {
+            modelContext.rollback()
+        }
+        .alert("Discard changes?", isPresented: $showDiscardChangesAlert) {
+            Button("Discard", role: .destructive) {
+                dismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        }
     }
 
     private func saveChanges() {
-        if card.frontFace == nil {
-            card.frontFace = Cardface(token: frontToken, language: frontLang)
-        } else {
-            card.frontFace?.token = frontToken
-            card.frontFace?.language = frontLang
-        }
-
-        if card.backFace == nil {
-            card.backFace = Cardface(token: backToken, language: backLang)
-        } else {
-            card.backFace?.token = backToken
-            card.backFace?.language = backLang
-        }
-        card.deck = deck
-        modelContext.insert(card)
-        try! modelContext.save()
-        isDirty = false
-    }
-}
-
-extension Binding where Value: Equatable  {
-    func onChange(_ handler: @escaping () -> Void) -> Binding<Value> {
-        Binding(
-            get: { self.wrappedValue },
-            set: { newValue in
-                if newValue != wrappedValue {
-                    self.wrappedValue = newValue
-                    handler()
-                }
+        presentingErrors {
+            if !card.isPersisted {
+                modelContext.insert(card)
+                deck.cards += [card]
             }
-        )
+            try modelContext.save()
+            dismiss()
+        }
     }
 }
-
 
 
 extension Optional<String> {

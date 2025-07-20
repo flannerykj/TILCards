@@ -1,6 +1,4 @@
-//
-//  FSRS.swift
-//  VocabApp
+
 //
 //  Created by Flannery Jefferson on 2/2/25.
 //
@@ -14,6 +12,8 @@ public typealias FSRSReviewLog = ReviewLog
 public typealias FSRSRating = Rating
 public typealias FSRSScheduler = SchedulerType
 public typealias FSRSAlgorithm = SwiftFSRS.FSRSAlgorithm
+public typealias FSRSCardReview = SwiftFSRS.CardReview
+
 
 extension FSRSRating: @retroactive CaseIterable {
     public static var allCases: [Rating] {
@@ -24,33 +24,25 @@ extension FSRSRating: @retroactive CaseIterable {
             .easy
         ]
     }
+    
+    static var maxScore: Int {
+        allCases.count - 1
+    }
+    
+    var score: Int {
+        switch self {
+        case .again:
+            return 0
+        case .hard:
+            return 1
+        case .good:
+            return 2
+        case .easy:
+            return 3
+        }
+    }
 }
-/*
- public struct RecordLogItem: Codable, Equatable, Hashable {
-     public var card: Card
-     public var log: ReviewLog
-     
-     public init(card: Card, log: ReviewLog) {
-         self.card = card
-         self.log = log
-     }
- }
 
- public typealias RecordLog = [Rating: RecordLogItem]
- 
- public struct ReviewLog: Equatable, Codable, Hashable {
-     public var rating: Rating          // Rating of the review (Again, Hard, Good, Easy)
-     public var state: CardState?       // State of the review (New, Learning, Review, Relearning)
-     public var due: Date?              // Date of the last scheduling
-     public var stability: Double?      // Memory stability during the review
-     public var difficulty: Double?     // Difficulty of the card during the review
-     public var elapsedDays: Double     // Number of days elapsed since the last review
-     public var lastElapsedDays: Double // Number of days between the last two reviews
-     public var scheduledDays: Double   // Number of days until the next review
-     public var review: Date            // Date of the review
-
- }
- */
 extension FSRSRating {
     var label: String {
         switch self {

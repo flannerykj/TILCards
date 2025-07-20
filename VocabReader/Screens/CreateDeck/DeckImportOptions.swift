@@ -6,12 +6,23 @@
 //
 
 import Foundation
-import CSV
 
 enum DeckImportSource: String, CaseIterable {
     case localCSV
     case googleSheetsCSV
     case empty
+    
+    func makeDeckSyncInfo(for url: URL?, template: CSVToCardTemplate) throws -> DeckSyncInfo? {
+            switch self {
+            case .localCSV, .empty:
+                return nil
+            case .googleSheetsCSV:
+                guard let url else {
+                    throw ErrorMessage("URL must be selected")
+                }
+                return .init(syncURLString: url.absoluteString, template: template)
+            }
+    }
     
     var title: String {
         switch self {
@@ -24,8 +35,7 @@ enum DeckImportSource: String, CaseIterable {
         }
     }
     
-
-    func createCSV(from url: URL?) async throws -> String? {
+    func getContent(from url: URL?) async throws -> String? {
         switch self {
         case .empty:
             return nil

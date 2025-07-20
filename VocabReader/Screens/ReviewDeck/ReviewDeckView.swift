@@ -1,23 +1,23 @@
-//
-//  Copyright © Uber Technologies, Inc. All rights reserved.
-//
 
-enum ReviewOptions {
-    
-}
+//
+//  Created by Flannery Jefferson on 2/2/25.
+//
 
 import Foundation
 import SwiftUI
+import SwiftData
 
-struct ReviewDeckView: View {
-    @State var model: ReviewDeckViewModel
+struct ReviewDeckView: View, ErrorPresenting {
+    @State private var model: ReviewDeckViewModel
+    
     @Environment(NavigationManager.self) private var navigationManager
     @Environment(\.modelContext) private var modelContext
-    @Environment(DeckDataManager.self) private var deckDataManager
-    @Environment(GlobalAlertManager.self) private var globalAlertManager
-
-    init(deck: LocalDeck, reviewConfigs: DeckReviewConfiguration, deckDataManager: DeckDataManager) {
-        self._model = .init(initialValue: ReviewDeckViewModel(deck: deck, reviewConfigs: reviewConfigs, deckDataManager: deckDataManager))
+    @Environment(GlobalAlertManager.self) var globalAlertManager
+    
+    init(cards: [ReviewCard], reviewConfigs: DeckReviewConfiguration, modelContext: ModelContext) {
+        _model = .init(initialValue: .init(cardQueue: cards,
+                                           reviewConfigs: reviewConfigs,
+                                           modelContext: modelContext))
     }
     
     var body: some View {
@@ -26,42 +26,37 @@ struct ReviewDeckView: View {
             case .initial:
                 Text("Not started")
             case .inProgress(let state):
-        
                     VStack {
                         GeometryReader { geo in
                             VStack(alignment: .leading) {
                                 Text(model.hint ?? "")
+                                    .padding([.leading, .trailing])
                                     .frame(height: geo.size.height/2)
                                 
                                 Divider()
                                 
                                 Text(model.answerText ?? "")
+                                    .padding([.leading, .trailing])
                                     .frame(height: geo.size.height/2)
                             }
-                            .padding()
                         }
-                    
-            
                         ReviewDeckBottomBar(state: state, model: model)
-                            .padding()
+                            .padding([.leading, .trailing])
                     }
-                    .edgesIgnoringSafeArea(.bottom)
-                .toolbar {
-                    if let card = model.currentCard {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            CardOptionsMenu(card: card)
-                        }
-                    }
-                }
+//                .toolbar {
+//                    if let card = model.currentCard {
+//                        ToolbarItem(placement: .topBarTrailing) {
+//                            CardOptionsMenu(card: card)
+//                        }
+//                    }
+//                }
             case .finished:
                 Text("Finished")
             }
         }
         .task() {
-            do {
+            await presentingErrors {
                 try await model.start()
-            } catch {
-                globalAlertManager.error(error.localizedDescription)
             }
         }
         .onDisappear() {
