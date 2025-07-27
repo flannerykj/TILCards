@@ -85,7 +85,6 @@ public final class Flashcard: Identifiable {
     }
     
     // MARK: Helpers
-
     
     func isMatchFor(_ searchText: String) -> Bool {
         let searchText = searchText.lowercased()
