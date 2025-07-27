@@ -44,7 +44,9 @@ struct CardListView: View, ErrorPresenting {
             }
             .onDelete(perform: confirmDeleteCards)
         }
+        #if os(iOS)
         .listSectionSpacing(16)
+        #endif // TODO - format for macos
         .alert("Delete card?", isPresented: $stagedForDeletion.notNil()) {
             Button("Delete", role: .destructive) {
                 guard let stagedForDeletion else { fatalError() }

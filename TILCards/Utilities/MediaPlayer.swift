@@ -8,6 +8,14 @@ import Foundation
 import AVFoundation
 
 class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
+    func setup() {
+        #if os(iOS)
+        try session.setCategory(.playback)
+        try session.setActive(true)
+        #elseif os(macOS)
+        fatalError("TODO")
+        #endif
+    }
     
     func pause() {
         player.pause()
@@ -17,7 +25,16 @@ class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
         player.play()
     }
     
+    func stop() {
+        #if os(iOS)
+        try session.setActive(false)
+        #elseif os(macOS)
+        fatalError("TODO")
+        #endif
+    }
+    
     func play(media: URL) async throws {
+
         Logger.debug()
         if let continuation {
             continuation.resume(throwing: MediaPlayerError.cancelled)
@@ -51,7 +68,13 @@ class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
     private var continuation: CheckedContinuation<(), Error>?
     private let player: AVPlayer = .init()
     private var currentItem: AVPlayerItem?
-
+    
+    #if os(iOS)
+    private lazy var session = AVAudioSession.sharedInstance()
+    #elseif os(macOS)
+    private lazy var engine = AVAudioEngine()
+    #endif
+    
     enum MediaPlayerError: Error {
         case cancelled
     }

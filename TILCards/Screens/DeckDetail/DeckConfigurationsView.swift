@@ -48,7 +48,9 @@ struct DeckConfigurationsView: View {
                     deck.reviewConfigs?.numberOfCards = $0
                     try! modelContext.save()
                 }), formatter: NumberFormatter.integer)
+                #if os(iOS)
                 .keyboardType(.numberPad)
+                #endif
                 .multilineTextAlignment(.trailing)
                 .frame(width: 60)
             }

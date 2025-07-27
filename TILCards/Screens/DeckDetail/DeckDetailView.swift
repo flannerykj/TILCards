@@ -68,7 +68,7 @@ struct DeckDetailView: View, ErrorPresenting {
             .background(Material.bar)
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            PlatformToolbarItem(placement: .navigationBarTrailing) {
                 Menu {
                     Button(action: editDeck) {
                         Label("Edit deck", systemImage: "square.and.pencil")
@@ -79,7 +79,7 @@ struct DeckDetailView: View, ErrorPresenting {
                             Label("Refresh", systemImage: "arrow.trianglehead.2.clockwise.rotate.90")
                         }
                         Button(action: {
-                            UIApplication.shared.open(url)
+                            openURL(url)
                         }) {
                             Label("Open Source", systemImage: "link")
                         }
@@ -111,6 +111,14 @@ struct DeckDetailView: View, ErrorPresenting {
             Button("Cancel", role: .cancel) {}
         }
         .navigationTitle(deck.name)
+    }
+    
+    func openURL(_ url: URL) {
+        #if os(iOS)
+        UIApplication.shared.open(url)
+        #else
+        NSWorkspace.shared.open(url)
+        #endif
     }
     
     func editDeck() {
@@ -168,5 +176,72 @@ extension NumberFormatter {
         formatter.numberStyle = .decimal
         formatter.maximumFractionDigits = 0
         return formatter
+    }
+}
+
+enum PlatformToolbarPlacement {
+    case primary
+    case secondary
+    case bottomBar
+    case navigationBarLeading
+    case navigationBarTrailing
+    case automatic
+}
+
+struct PlatformToolbarItem<Content: View>: ToolbarContent {
+    var placement: PlatformToolbarPlacement
+    @ViewBuilder var content: () -> Content
+
+    var body: some ToolbarContent {
+        Group {
+            #if os(iOS)
+            switch placement {
+            case .primary:
+                ToolbarItem(placement: .primaryAction) {
+                    content()
+                }
+            case .secondary:
+                ToolbarItem(placement: .secondaryAction) {
+                    content()
+                }
+            case .bottomBar:
+                ToolbarItem(placement: .bottomBar) {
+                    content()
+                }
+            case .navigationBarLeading:
+                ToolbarItem(placement: .navigationBarLeading) {
+                    content()
+                }
+            case .navigationBarTrailing:
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    content()
+                }
+            case .automatic:
+                ToolbarItem {
+                    content()
+                }
+            }
+            #elseif os(macOS)
+            switch placement {
+            case .primary, .navigationBarTrailing:
+                ToolbarItem(placement: .automatic) {
+                    content()
+                }
+            case .secondary, .navigationBarLeading:
+                ToolbarItem(placement: .principal) {
+                    content()
+                }
+            case .bottomBar:
+                // macOS does not have bottom bar toolbar item; default to automatic
+                ToolbarItem(placement: .automatic) {
+                    content()
+                }
+            case .automatic:
+                ToolbarItem {
+                    content()
+                }
+            }
+            #endif
+        }
     }
 }

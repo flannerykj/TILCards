@@ -42,9 +42,7 @@ class ReviewDeckViewModel: NSObject {
     public var currentState: ReviewState = .initial
     
     public func start() async throws {
-        try session.setCategory(.playback)
-        try session.setActive(true)
-        
+        mediaPlayer.setup()
         for card in cardQueue {
             try await practiceCard(card)
         }
@@ -115,7 +113,6 @@ class ReviewDeckViewModel: NSObject {
     
     private var currentReviewCard: ReviewCard?
     private let responseWaitTime: Int = 1
-    private let session = AVAudioSession.sharedInstance()
     
     private func practiceCard(_ card: ReviewCard) async throws {
         currentState = .inProgress(at: .hint)
@@ -211,6 +208,6 @@ class ReviewDeckViewModel: NSObject {
     }
     
     func cleanup() throws {
-        try session.setActive(false)
+        mediaPlayer.stop()
     }
 }
