@@ -42,7 +42,7 @@ class ReviewDeckViewModel: NSObject {
     public var currentState: ReviewState = .initial
     
     public func start() async throws {
-        mediaPlayer.setup()
+        try mediaPlayer.setup()
         for card in cardQueue {
             try await practiceCard(card)
         }
@@ -208,6 +208,6 @@ class ReviewDeckViewModel: NSObject {
     }
     
     func cleanup() throws {
-        mediaPlayer.stop()
+        try mediaPlayer.stop()
     }
 }

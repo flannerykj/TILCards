@@ -191,7 +191,7 @@ enum PlatformToolbarPlacement {
 struct PlatformToolbarItem<Content: View>: ToolbarContent {
     var placement: PlatformToolbarPlacement
     @ViewBuilder var content: () -> Content
-
+    
     var body: some ToolbarContent {
         Group {
             #if os(iOS)
@@ -200,26 +200,8 @@ struct PlatformToolbarItem<Content: View>: ToolbarContent {
                 ToolbarItem(placement: .primaryAction) {
                     content()
                 }
-            case .secondary:
-                ToolbarItem(placement: .secondaryAction) {
-                    content()
-                }
-            case .bottomBar:
-                ToolbarItem(placement: .bottomBar) {
-                    content()
-                }
-            case .navigationBarLeading:
-                ToolbarItem(placement: .navigationBarLeading) {
-                    content()
-                }
-            case .navigationBarTrailing:
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    content()
-                }
-            case .automatic:
-                ToolbarItem {
-                    content()
-                }
+            default:
+                fatalError("TODO")
             }
             #elseif os(macOS)
             switch placement {

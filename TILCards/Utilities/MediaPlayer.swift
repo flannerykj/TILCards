@@ -8,7 +8,7 @@ import Foundation
 import AVFoundation
 
 class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
-    func setup() {
+    func setup() throws {
         #if os(iOS)
         try session.setCategory(.playback)
         try session.setActive(true)
@@ -25,7 +25,7 @@ class MediaPlayer: NSObject, AVSpeechSynthesizerDelegate {
         player.play()
     }
     
-    func stop() {
+    func stop() throws {
         #if os(iOS)
         try session.setActive(false)
         #elseif os(macOS)

@@ -9,7 +9,7 @@ import SwiftData
 
 @main
 struct TILCardsApp: App {
-
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             LocalDeck.self,
