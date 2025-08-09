@@ -81,12 +81,20 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		3AE91A222E3FB7D400AC0E42 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		951BBCF92DA3EFD200E79ECD = {
 			isa = PBXGroup;
 			children = (
 				951BBD042DA3EFD200E79ECD /* TILCards */,
 				951BBD182DA3EFD300E79ECD /* TILCardsTests */,
 				951BBD222DA3EFD300E79ECD /* TILCardsUITests */,
+				3AE91A222E3FB7D400AC0E42 /* Frameworks */,
 				951BBD032DA3EFD200E79ECD /* Products */,
 			);
 			sourceTree = "<group>";
@@ -428,7 +436,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCards;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -460,7 +468,7 @@
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.flannerykj.TILCards;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

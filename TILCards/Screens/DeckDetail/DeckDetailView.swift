@@ -201,7 +201,9 @@ struct PlatformToolbarItem<Content: View>: ToolbarContent {
                     content()
                 }
             default:
-                fatalError("TODO")
+                ToolbarItem(placement: .automatic) {
+                    content()
+                }
             }
             #elseif os(macOS)
             switch placement {
